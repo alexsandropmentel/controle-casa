@@ -492,7 +492,7 @@
         .replace(/'/g, "&#39;");
     }
     function escapeJs(s) {
-      return String(s || "").replace(/\/g, "\\").replace(/'/g, "\'");
+      return String(s || "")..replaceAll("/", "\\").replace(/'/g, "\'");
     }
 
     function brl(v) {
