@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Controle Casa" />
+  <title>Controle Casa — Acertos & Cartões</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: rgba(17, 24, 39, 0.08);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --hero-start: #059669;
+      --hero-end: #065f46;
+      --positive: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --other: #2563eb;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0f17;
+      --card: #151b26;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.10);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --hero-start: #065f46;
+      --hero-end: #0f172a;
+      --positive: #34d399;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --other: #60a5fa;
+      --nav-bg: rgba(17, 24, 39, 0.92);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unsync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--warning);
+      display: none;
+    }
+    .unsync-dot.show { display: inline-block; }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 8px;
+    }
+    .month-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .today-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero-label { font-size: 12px; opacity: 0.85; }
+    .hero-value { font-size: 32px; font-weight: 800; margin: 4px 0 12px; letter-spacing: -0.5px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hero-mini {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .hero-mini small { display: block; font-size: 11px; opacity: 0.85; }
+    .hero-mini strong { font-size: 15px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill { height: 100%; background: var(--positive); transition: width 0.25s ease; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .row:first-child { padding-top: 0; }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .pill.warn { background: rgba(217, 119, 6, 0.14); color: var(--warning); }
+    .pill.danger { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+
+    .filters-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filters-line::-webkit-scrollbar { display: none; }
+
+    .chip, select.chip-select {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .search-input, .field-input, select.field-input {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-danger {
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.10);
+    }
+
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      backdrop-filter: blur(14px);
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .tab-btn.active { color: var(--accent); }
+    .tab-btn span:first-child { font-size: 18px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #111827;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .muted { color: var(--muted); font-size: 12px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .pos { color: var(--positive); }
+    .neg { color: var(--danger); }
+    .warn-text { color: var(--warning); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <span id="headerLabel">Acertos</span>
+      <span class="unsync-dot" id="unsyncDot" title="Alterações pendentes de envio"></span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnPull" title="Baixar da planilha">↻</button>
+      <button class="icon-btn" id="btnAdd" title="Novo lançamento" style="display:none;">+</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="acertos"><span>⇄</span><span>Acertos</span></button>
+    <button class="tab-btn" data-tab="cartoes"><span>💳</span><span>Cartões</span></button>
+    <button class="tab-btn" data-tab="avista"><span>💵</span><span>À vista</span></button>
+    <button class="tab-btn" data-tab="ajustes"><span>⚙️</span><span>Ajustes</span></button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "controle_casa_pwa_state_v1";
+    const OWNERS_CARD = ["Meu", "Bruno", "Conta da casa", "Dividido", "Outros"];
+    const OWNERS_CASH = ["Meu", "Bruno", "Conta da casa", "Outros"];
+    const CARDS_DEFAULT = [
+      { cartao: "Cartão Renner", diaFechamento: null, diaVencimento: 8, titular: "Meu" },
+      { cartao: "Cartão Inter", diaFechamento: null, diaVencimento: 12, titular: "Meu" },
+      { cartao: "Cartão Itaú", diaFechamento: 8, diaVencimento: 15, titular: "Meu" },
+      { cartao: "Cartão Andrea", diaFechamento: null, diaVencimento: 15, titular: "Andrea" },
+      { cartao: "Cartão Bruno", diaFechamento: null, diaVencimento: 15, titular: "Bruno" }
+    ];
+
+    const START_YEAR = 2026;
+    const START_MONTH = 11; // Nov/2026 = 0
+
+    let state = loadState();
+    let activeTab = "acertos";
+    let cardScope = 0; // 0: Mês atual, 1: Futuros, 2: Todos
+    let cardFilter = "Todos";
+    let ownerFilter = "Todos";
+    let cardSearch = "";
+
+    function defaultState() {
+      const now = new Date();
+      const idx = Math.max(0, (now.getFullYear() - START_YEAR) * 12 + ((now.getMonth() + 1) - START_MONTH));
+      return {
+        selectedMonth: idx,
+        webAppURL: "",
+        theme: "light",
+        hasUnsynced: false,
+        config: { tetoMensal: 1000, ultimaSincronizacao: "" },
+        cartoes: [],
+        aVista: [],
+        entradas: [],
+        statusMensal: [],
+        cartoesConfig: CARDS_DEFAULT.slice()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, config: { ...defaultState().config, ...(parsed.config || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(markUnsynced = false) {
+      if (markUnsynced) state.hasUnsynced = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncChrome();
+    }
+
+    function brl(v) {
+      return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+    function brlSigned(v) {
+      const n = Number(v) || 0;
+      if (Math.abs(n) <= 0.004) return brl(0);
+      return (n > 0 ? "+" : "−") + brl(Math.abs(n));
+    }
+    function clean(s) { return String(s || "").trim(); }
+
+    function monthTitle(idx) {
+      const total = START_YEAR * 12 + (START_MONTH - 1) + Math.max(0, idx);
+      const y = Math.floor(total / 12);
+      const m = (total % 12) + 1;
+      const d = new Date(y, m - 1, 1);
+      const name = d.toLocaleDateString("pt-BR", { month: "long" });
+      return name.charAt(0).toUpperCase() + name.slice(1) + "/" + y;
+    }
+
+    function currentMonthIndex() {
+      const now = new Date();
+      return Math.max(0, (now.getFullYear() - START_YEAR) * 12 + ((now.getMonth() + 1) - START_MONTH));
+    }
+
+    function cardOwner(name) {
+      const cfg = (state.cartoesConfig || []).find(c => c.cartao === name);
+      if (cfg && clean(cfg.titular)) return clean(cfg.titular);
+      if (/andrea/i.test(name)) return "Andrea";
+      if (/bruno/i.test(name)) return "Bruno";
+      return "Meu";
+    }
+
+    function cardNames() {
+      const set = new Set((state.cartoesConfig || []).map(c => c.cartao));
+      CARDS_DEFAULT.forEach(c => set.add(c.cartao));
+      (state.cartoes || []).forEach(c => set.add(c.cartao));
+      return Array.from(set);
+    }
+
+    function installmentInfo(card, month) {
+      const count = Math.max(1, Number(card.parcelas) || 1);
+      const val = Number(card.valorTotalOuMensal) || 0;
+      const first = Number(card.primeiroMesIndex) || 0;
+      if (card.repeticao === "Mensal" || card.repeticao === "Recorrente") {
+        const active = month >= first;
+        return { active, label: active ? card.repeticao : "Futuro", monthly: active ? val : 0, remaining: null };
+      }
+      if (card.repeticao === "Único") {
+        const active = month === first;
+        return { active, label: active ? "Única" : (month < first ? "Futuro" : "Encerrado"), monthly: active ? val : 0, remaining: month < first ? val : 0 };
+      }
+      const step = month - first + 1;
+      const active = step >= 1 && step <= count;
+      const piece = val / count;
+      const last = first + count - 1;
+      const remCount = month < first ? count : (month >= last ? 0 : last - month);
+      return { active, label: active ? `${step}/${count}` : (month < first ? "Futuro" : "Encerrado"), monthly: active ? piece : 0, remaining: remCount * piece };
+    }
+
+    function cardShare(card, person, month) {
+      const info = installmentInfo(card, month);
+      if (!info.active) return 0;
+      const divisor = card.repeticao === "Parcelado" ? Math.max(1, Number(card.parcelas) || 1) : 1;
+      const piece = (Number(card.valorTotalOuMensal) || 0) / divisor;
+      if (card.deQuemE === "Dividido") {
+        const custom = (Number(card.meu) || 0) + (Number(card.bruno) || 0) + (Number(card.casa) || 0);
+        if (custom <= 0.004) return (person === "Meu" || person === "Bruno") ? piece / 2 : 0;
+        if (person === "Meu") return (Number(card.meu) || 0) / divisor;
+        if (person === "Bruno") return (Number(card.bruno) || 0) / divisor;
+        if (person === "Conta da casa") return (Number(card.casa) || 0) / divisor;
+        return 0;
+      }
+      return card.deQuemE === person ? piece : 0;
+    }
+
+    function normType(t) {
+      const s = clean(t).toLowerCase();
+      if (s === "reembolso") return "recebido";
+      if (s === "fatura") return "pago";
+      return s;
+    }
+
+    function isDone(month, type, name) {
+      const nt = normType(type);
+      const found = (state.statusMensal || []).find(s => Number(s.mesIndex) === month && normType(s.tipo) === nt && s.nome === name);
+      return Boolean(found && found.concluido);
+    }
+
+    function toggleStatus(month, type, name) {
+      const nt = normType(type);
+      const list = state.statusMensal || [];
+      const idx = list.findIndex(s => Number(s.mesIndex) === month && normType(s.tipo) === nt && s.nome === name);
+      const next = idx >= 0 ? !list[idx].concluido : true;
+      const entry = { mesIndex: month, tipo: nt, nome: name, concluido: next, atualizadoEm: new Date().toISOString() };
+      if (idx >= 0) list[idx] = entry; else list.push(entry);
+      state.statusMensal = list;
+      saveState(true);
+      render();
+    }
+
+    function computeSettlements(month) {
+      const peopleSet = new Set(["Bruno", "Andrea", "Conta da casa", "Outros"]);
+      (state.cartoes || []).forEach(c => { const o = cardOwner(c.cartao); if (o !== "Meu") peopleSet.add(o); });
+      (state.cartoesConfig || []).forEach(c => { if (c.titular && c.titular !== "Meu") peopleSet.add(c.titular); });
+
+      const rows = [];
+      for (const person of peopleSet) {
+        let theyOwe = 0, iOwe = 0;
+        const entries = [];
+        for (const card of (state.cartoes || [])) {
+          const owner = cardOwner(card.cartao);
+          const info = installmentInfo(card, month);
+          if (owner === "Meu") {
+            const amt = cardShare(card, person, month);
+            if (amt > 0.004) { theyOwe += amt; entries.push({ dir: "in", src: `${card.cartao} (${info.label})`, desc: card.descricao, amt }); }
+          } else if (owner === person) {
+            const amt = cardShare(card, "Meu", month);
+            if (amt > 0.004) { iOwe += amt; entries.push({ dir: "out", src: `${card.cartao} (${info.label})`, desc: card.descricao, amt }); }
+          }
+        }
+        for (const cash of (state.aVista || [])) {
+          if (Number(cash.mesIndex) === month && cash.deQuemE === person && (Number(cash.valor) || 0) > 0.004) {
+            const amt = Number(cash.valor) || 0;
+            theyOwe += amt;
+            entries.push({ dir: "in", src: cash.formaPagamento, desc: cash.descricao, amt });
+          }
+        }
+        if (theyOwe > 0.004 || iOwe > 0.004) {
+          const settled = isDone(month, "reembolso", person);
+          rows.push({ person, theyOwe, iOwe, net: theyOwe - iOwe, entries, settled });
+        }
+      }
+      return rows.sort((a, b) => (a.settled === b.settled ? Math.abs(b.net) - Math.abs(a.net) : (a.settled ? 1 : -1)));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function syncChrome() {
+      document.documentElement.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
+      document.getElementById("unsyncDot").classList.toggle("show", Boolean(state.hasUnsynced));
+      const titles = { acertos: "Acertos", cartoes: "Cartões", avista: "À vista", ajustes: "Ajustes" };
+      document.getElementById("headerLabel").textContent = titles[activeTab];
+      document.getElementById("btnAdd").style.display = (activeTab === "cartoes" || activeTab === "avista") ? "grid" : "none";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+    }
+
+    function monthBarHTML() {
+      const idx = state.selectedMonth;
+      const isCur = idx === currentMonthIndex();
+      return `
+        <div class="month-bar">
+          <button class="icon-btn" style="border:0;background:transparent;" onclick="changeMonth(-1)" ${idx <= 0 ? "disabled" : ""}>‹</button>
+          <div class="month-center">
+            <span>${monthTitle(idx)}</span>
+            ${isCur ? "" : `<button class="today-pill" onclick="goToday()">Hoje</button>`}
+          </div>
+          <button class="icon-btn" style="border:0;background:transparent;" onclick="changeMonth(1)">›</button>
+        </div>
+      `;
+    }
+
+    window.changeMonth = (delta) => { state.selectedMonth = Math.max(0, state.selectedMonth + delta); saveState(false); render(); };
+    window.goToday = () => { state.selectedMonth = currentMonthIndex(); saveState(false); render(); };
+
+    function render() {
+      syncChrome();
+      const app = document.getElementById("app");
+      if (activeTab === "acertos") app.innerHTML = renderAcertos();
+      else if (activeTab === "cartoes") app.innerHTML = renderCartoes();
+      else if (activeTab === "avista") app.innerHTML = renderAvista();
+      else app.innerHTML = renderAjustes();
+    }
+
+    function renderAcertos() {
+      const m = state.selectedMonth;
+      const rows = computeSettlements(m);
+      const theyOwe = rows.reduce((s, r) => s + r.theyOwe, 0);
+      const iOwe = rows.reduce((s, r) => s + r.iOwe, 0);
+      const net = theyOwe - iOwe;
+
+      const myCard = (state.cartoes || []).reduce((s, c) => s + cardShare(c, "Meu", m), 0);
+      const myCash = (state.aVista || []).filter(c => Number(c.mesIndex) === m && c.deQuemE === "Meu").reduce((s, c) => s + (Number(c.valor) || 0), 0);
+      const extra = (state.entradas || []).reduce((s, e) => {
+        const cnt = Math.max(1, Number(e.parcelas) || 1);
+        const val = Number(e.valorTotalOuMensal) || 0;
+        const f = Number(e.primeiroMesIndex) || 0;
+        if (e.repeticao === "Mensal" || e.repeticao === "Recorrente") return s + (m >= f ? val : 0);
+        if (e.repeticao === "Único") return s + (m === f ? val : 0);
+        const step = m - f + 1;
+        return s + (step >= 1 && step <= cnt ? val / cnt : 0);
+      }, 0);
+      const mySpent = myCard + myCash;
+      const budget = Math.max(0, (Number(state.config.tetoMensal) || 0) + extra);
+      const ratio = budget > 0 ? Math.min(1, mySpent / budget) : 0;
+
+      const invoices = cardNames().filter(n => cardOwner(n) === "Meu").map(name => {
+        const total = (state.cartoes || []).filter(c => c.cartao === name).reduce((s, c) => s + installmentInfo(c, m).monthly, 0);
+        return { name, total, paid: isDone(m, "fatura", name) };
+      }).filter(x => x.total > 0.004);
+
+      return `
+        ${monthBarHTML()}
+        <div class="hero">
+          <div class="hero-label">${net >= 0 ? "Saldo líquido a seu favor" : "Saldo líquido a pagar"}</div>
+          <div class="hero-value num">${brlSigned(net)}</div>
+          <div class="hero-grid">
+            <div class="hero-mini"><small>Me devem</small><strong class="num">${brl(theyOwe)}</strong></div>
+            <div class="hero-mini"><small>Eu devo</small><strong class="num">${brl(iOwe)}</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span>Meu teto do mês</span>
+            <span class="num ${budget - mySpent >= 0 ? "pos" : "neg"}">${budget - mySpent >= 0 ? "Folga " + brl(budget - mySpent) : "Acima " + brl(Math.abs(budget - mySpent))}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${(ratio * 100).toFixed(1)}%"></div></div>
+          <div class="muted num">Gasto: ${brl(mySpent)} · Teto: ${brl(state.config.tetoMensal)}${extra > 0 ? " + Extras " + brl(extra) : ""}</div>
+        </div>
+
+        <div class="section-head"><span>Acertos com pessoas</span></div>
+        <div class="card">
+          ${rows.length === 0 ? `<div class="muted">Nenhum acerto neste mês.</div>` : rows.map(r => `
+            <div class="row" onclick="openPersonDetail('${encodeURIComponent(r.person)}')">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar">${r.person.slice(0,1).toUpperCase()}</div>
+                <div>
+                  <div style="font-weight:700;font-size:14px;">${r.person} ${r.settled ? `<span class="pill">Acertado</span>` : ""}</div>
+                  <div class="muted num">Me deve ${brl(r.theyOwe)} · Devo ${brl(r.iOwe)}</div>
+                </div>
+              </div>
+              <div class="num ${r.settled ? "muted" : (r.net >= 0 ? "pos" : "neg")}" style="font-weight:800;">${brlSigned(r.net)} ›</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="section-head"><span>Minhas faturas</span></div>
+        <div class="card">
+          ${invoices.length === 0 ? `<div class="muted">Nenhuma fatura em seu nome neste mês.</div>` : invoices.map(inv => `
+            <div class="row">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${inv.name}</div>
+                <div class="muted num">${brl(inv.total)}</div>
+              </div>
+              <button class="pill ${inv.paid ? "" : "warn"}" onclick="toggleStatus(${m}, 'fatura', '${inv.name.replace(/'/g, "\'")}')">
+                ${inv.paid ? "✓ Paga" : "Pendente"}
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderCartoes() {
+      const m = state.selectedMonth;
+      const q = clean(cardSearch).toLowerCase();
+      const filtered = (state.cartoes || []).filter(c => {
+        const info = installmentInfo(c, m);
+        const okScope = cardScope === 0 ? info.active : (cardScope === 1 ? (c.primeiroMesIndex > m || (info.remaining || 0) > 0.004) : true);
+        if (!okScope) return false;
+        if (cardFilter !== "Todos" && c.cartao !== cardFilter) return false;
+        if (ownerFilter !== "Todos" && c.deQuemE !== ownerFilter) return false;
+        if (q && !(`${c.descricao} ${c.cartao} ${c.deQuemE}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const names = cardNames();
+      const scopeLabels = ["Mês atual", "Futuros", "Todos"];
+
+      return `
+        ${monthBarHTML()}
+        <input class="search-input" placeholder="Buscar compra..." value="${cardSearch.replace(/"/g, "&quot;")}" oninput="cardSearch=this.value;render();" />
+        <div class="filters-line">
+          <select class="chip-select" onchange="cardScope=Number(this.value);render();">
+            ${scopeLabels.map((l, i) => `<option value="${i}" ${cardScope===i?"selected":""}>${l}</option>`).join("")}
+          </select>
+          <select class="chip-select" onchange="cardFilter=this.value;render();">
+            <option value="Todos" ${cardFilter==="Todos"?"selected":""}>Todos cartões</option>
+            ${names.map(n => `<option value="${n}" ${cardFilter===n?"selected":""}>${n.replace("Cartão ","")}</option>`).join("")}
+          </select>
+          ${OWNERS_CARD.map(o => `<button class="chip ${ownerFilter===o?"active":""}" onclick="ownerFilter='${o}';render();">${o === "Conta da casa" ? "Casa" : o}</button>`).join("")}
+          ${(cardFilter!=="Todos"||ownerFilter!=="Todos"||q||cardScope!==0) ? `<button class="chip" style="color:var(--danger)" onclick="resetCardFilters()">×</button>` : ""}
+        </div>
+
+        <div class="card">
+          ${filtered.length === 0 ? `<div class="muted">Nenhum lançamento encontrado.</div>` : filtered.map(c => {
+            const info = installmentInfo(c, m);
+            const amt = info.active ? info.monthly : Number(c.valorTotalOuMensal) || 0;
+            return `
+              <div class="row" onclick="openCardModal(${c.id})">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">${c.descricao}</div>
+                  <div class="muted">${c.cartao} · <span class="pill">${info.label}</span> <span class="pill warn">${c.deQuemE}</span></div>
+                </div>
+                <div class="num" style="font-weight:800;">${brl(amt)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    window.resetCardFilters = () => { cardScope = 0; cardFilter = "Todos"; ownerFilter = "Todos"; cardSearch = ""; render(); };
+
+    function renderAvista() {
+      const m = state.selectedMonth;
+      const items = (state.aVista || []).filter(c => Number(c.mesIndex) === m);
+      const myTotal = items.filter(c => c.deQuemE === "Meu").reduce((s, c) => s + (Number(c.valor) || 0), 0);
+      const otherTotal = items.filter(c => c.deQuemE !== "Meu").reduce((s, c) => s + (Number(c.valor) || 0), 0);
+      return `
+        ${monthBarHTML()}
+        <div class="card hero-grid" style="text-align:left;">
+          <div><div class="muted">Meu gasto</div><strong class="num" style="font-size:18px;">${brl(myTotal)}</strong></div>
+          <div style="text-align:right;"><div class="muted">Adiantado</div><strong class="num warn-text" style="font-size:18px;">${brl(otherTotal)}</strong></div>
+        </div>
+        <div class="card">
+          ${items.length === 0 ? `<div class="muted">Nenhum gasto à vista neste mês.</div>` : items.map(c => `
+            <div class="row" onclick="openCashModal(${c.id})">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${c.descricao}</div>
+                <div class="muted">${c.dataTexto} · ${c.formaPagamento} · ${c.deQuemE}</div>
+              </div>
+              <div class="num" style="font-weight:800;">${brl(c.valor)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderAjustes() {
+      return `
+        <div class="card stack">
+          <div style="font-weight:700;">Aparência</div>
+          <div class="grid-2">
+            <button class="btn-secondary" onclick="state.theme='light';saveState(false);render();">☀️ Claro</button>
+            <button class="btn-secondary" onclick="state.theme='dark';saveState(false);render();">🌙 Escuro</button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div style="font-weight:700;">Teto mensal (R$)</div>
+          <input class="field-input" id="capInput" type="number" step="0.01" value="${Number(state.config.tetoMensal) || 1000}" />
+          <button class="btn-primary" onclick="saveCap()">Guardar teto</button>
+        </div>
+
+        <div class="card stack">
+          <div style="font-weight:700;">Google Sheets (Web App /exec)</div>
+          <input class="field-input" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${(state.webAppURL || "").replace(/"/g, "&quot;")}" />
+          <div class="muted">Última sinc.: ${state.config.ultimaSincronizacao ? new Date(state.config.ultimaSincronizacao).toLocaleString("pt-BR") : "Ainda não sincronizado"}</div>
+          <div class="grid-2">
+            <button class="btn-secondary" onclick="pullFromSheet()">↓ Baixar</button>
+            <button class="btn-primary" onclick="pushToSheet()">↑ Enviar</button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div style="font-weight:700;">Backup JSON</div>
+          <div class="grid-2">
+            <button class="btn-secondary" onclick="exportBackup()">Exportar</button>
+            <label class="btn-secondary" style="text-align:center;cursor:pointer;">
+              Restaurar <input type="file" accept=".json" style="display:none" onchange="importBackup(this.files[0])" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function openModal(html) {
+      document.getElementById("modalSheet").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+    document.getElementById("modalBackdrop").addEventListener("click", e => { if (e.target.id === "modalBackdrop") closeModal(); });
+
+    window.openPersonDetail = (enc) => {
+      const person = decodeURIComponent(enc);
+      const r = computeSettlements(state.selectedMonth).find(x => x.person === person);
+      if (!r) return;
+      const summary = `${person} (${monthTitle(state.selectedMonth)}): líquido ${brlSigned(r.net)}`;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:17px;">${person}</strong>
+          <button onclick="closeModal()">✕</button>
+        </div>
+        <div class="num ${r.net >= 0 ? "pos" : "neg"}" style="font-size:26px;font-weight:800;">${brlSigned(r.net)}</div>
+        <div class="stack">
+          ${r.entries.map(e => `<div class="row"><div><div>${e.desc}</div><div class="muted">${e.src}</div></div><strong class="num ${e.dir==="in"?"pos":"neg"}">${e.dir==="in"?"+":"−"}${brl(e.amt)}</strong></div>`).join("")}
+        </div>
+        <button class="btn-secondary" onclick="navigator.clipboard?.writeText('${summary.replace(/'/g,"\'")}');showToast('Resumo copiado!');">Copiar resumo</button>
+        <button class="btn-primary" onclick="toggleStatus(${state.selectedMonth}, 'reembolso', '${person.replace(/'/g,"\'")}');closeModal();">
+          ${r.settled ? "Reabrir acerto" : "Marcar como acertado"}
+        </button>
+      `);
+    };
+
+    window.openCardModal = (id) => {
+      const ex = (state.cartoes || []).find(c => c.id === id);
+      const names = cardNames();
+      openModal(`
+        <strong style="font-size:16px;">${ex ? "Editar gasto de cartão" : "Novo gasto de cartão"}</strong>
+        <select class="field-input" id="mCard">${names.map(n => `<option value="${n}" ${ex?.cartao===n?"selected":""}>${n}</option>`).join("")}</select>
+        <input class="field-input" id="mDesc" placeholder="Descrição" value="${ex?.descricao || ""}" />
+        <select class="field-input" id="mRep">
+          ${["Único","Parcelado","Mensal","Recorrente"].map(r => `<option value="${r}" ${ex?.repeticao===r?"selected":""}>${r}</option>`).join("")}
+        </select>
+        <input class="field-input" id="mVal" type="number" step="0.01" placeholder="Valor total ou mensal" value="${ex?.valorTotalOuMensal || ""}" />
+        <input class="field-input" id="mParc" type="number" min="1" max="48" placeholder="Parcelas" value="${ex?.parcelas || 1}" />
+        <select class="field-input" id="mOwner">${OWNERS_CARD.map(o => `<option value="${o}" ${ex?.deQuemE===o?"selected":""}>${o}</option>`).join("")}</select>
+        <button class="btn-primary" onclick="saveCardModal(${ex ? ex.id : "null"})">Guardar</button>
+        ${ex ? `<button class="btn-danger" onclick="confirmDelete('card', ${ex.id})">Apagar lançamento</button>` : ""}
+      `);
+    };
+
+    window.saveCardModal = (id) => {
+      const item = {
+        id: id || Date.now(),
+        cartao: document.getElementById("mCard").value,
+        descricao: clean(document.getElementById("mDesc").value),
+        repeticao: document.getElementById("mRep").value,
+        valorTotalOuMensal: Number(document.getElementById("mVal").value) || 0,
+        parcelas: Math.max(1, Number(document.getElementById("mParc").value) || 1),
+        primeiroMesIndex: id ? ((state.cartoes.find(c => c.id === id)?.primeiroMesIndex) ?? state.selectedMonth) : state.selectedMonth,
+        deQuemE: document.getElementById("mOwner").value,
+        meu: 0, bruno: 0, casa: 0
+      };
+      if (!item.descricao || item.valorTotalOuMensal <= 0) return showToast("Preencha descrição e valor.");
+      const idx = state.cartoes.findIndex(c => c.id === item.id);
+      if (idx >= 0) state.cartoes[idx] = item; else state.cartoes.push(item);
+      saveState(true); closeModal(); render(); showToast("Salvo!");
+    };
+
+    window.openCashModal = (id) => {
+      const ex = (state.aVista || []).find(c => c.id === id);
+      const todayBR = new Date().toLocaleDateString("pt-BR");
+      openModal(`
+        <strong style="font-size:16px;">${ex ? "Editar gasto à vista" : "Novo gasto à vista"}</strong>
+        <input class="field-input" id="cDate" value="${ex?.dataTexto || todayBR}" placeholder="dd/mm/aaaa" />
+        <input class="field-input" id="cDesc" placeholder="Descrição" value="${ex?.descricao || ""}" />
+        <select class="field-input" id="cPay">${["Pix","Débito","Dinheiro","Outro à vista"].map(p => `<option value="${p}" ${ex?.formaPagamento===p?"selected":""}>${p}</option>`).join("")}</select>
+        <input class="field-input" id="cVal" type="number" step="0.01" placeholder="Valor" value="${ex?.valor || ""}" />
+        <select class="field-input" id="cOwner">${OWNERS_CASH.map(o => `<option value="${o}" ${ex?.deQuemE===o?"selected":""}>${o}</option>`).join("")}</select>
+        <button class="btn-primary" onclick="saveCashModal(${ex ? ex.id : "null"})">Guardar</button>
+        ${ex ? `<button class="btn-danger" onclick="confirmDelete('cash', ${ex.id})">Apagar lançamento</button>` : ""}
+      `);
+    };
+
+    window.saveCashModal = (id) => {
+      const item = {
+        id: id || Date.now(),
+        dataTexto: clean(document.getElementById("cDate").value) || new Date().toLocaleDateString("pt-BR"),
+        mesIndex: state.selectedMonth,
+        categoria: "Outros",
+        descricao: clean(document.getElementById("cDesc").value),
+        formaPagamento: document.getElementById("cPay").value,
+        valor: Number(document.getElementById("cVal").value) || 0,
+        deQuemE: document.getElementById("cOwner").value
+      };
+      if (!item.descricao || item.valor <= 0) return showToast("Preencha descrição e valor.");
+      const idx = state.aVista.findIndex(c => c.id === item.id);
+      if (idx >= 0) state.aVista[idx] = item; else state.aVista.unshift(item);
+      saveState(true); closeModal(); render(); showToast("Salvo!");
+    };
+
+    window.confirmDelete = (kind, id) => {
+      if (!confirm("Deseja realmente excluir este lançamento? Essa ação não pode ser desfeita.")) return;
+      if (kind === "card") state.cartoes = state.cartoes.filter(c => c.id !== id);
+      else state.aVista = state.aVista.filter(c => c.id !== id);
+      saveState(true); closeModal(); render(); showToast("Excluído.");
+    };
+
+    window.saveCap = () => {
+      state.config.tetoMensal = Math.max(0, Number(document.getElementById("capInput").value) || 0);
+      saveState(true); showToast("Teto atualizado.");
+    };
+
+    window.pullFromSheet = async () => {
+      const url = clean(document.getElementById("urlInput")?.value || state.webAppURL);
+      if (!url) return showToast("Informe a URL /exec em Ajustes.");
+      state.webAppURL = url;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        if (data.ok === false) throw new Error(data.error || "Erro na planilha");
+        state.config = { ...state.config, ...(data.config || {}) };
+        state.cartoes = data.cartoes || [];
+        state.aVista = data.aVista || [];
+        state.entradas = data.entradas || [];
+        state.statusMensal = data.statusMensal || [];
+        if (Array.isArray(data.cartoesConfig) && data.cartoesConfig.length) state.cartoesConfig = data.cartoesConfig;
+        state.hasUnsynced = false;
+        saveState(false); render(); showToast("Atualizado da planilha!");
+      } catch (e) { showToast("Erro ao baixar: " + e.message); }
+    };
+
+    window.pushToSheet = async () => {
+      const url = clean(document.getElementById("urlInput")?.value || state.webAppURL);
+      if (!url) return showToast("Informe a URL /exec em Ajustes.");
+      state.webAppURL = url;
+      try {
+        const payload = {
+          config: { ...state.config, ultimaSincronizacao: new Date().toISOString() },
+          cartoes: state.cartoes,
+          aVista: state.aVista,
+          entradas: state.entradas,
+          statusMensal: state.statusMensal,
+          cartoesConfig: state.cartoesConfig
+        };
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Falha ao salvar");
+        state.config.ultimaSincronizacao = data.ultimaSincronizacao || payload.config.ultimaSincronizacao;
+        state.hasUnsynced = false;
+        saveState(false); render(); showToast("Enviado para a planilha!");
+      } catch (e) { showToast("Erro ao enviar: " + e.message); }
+    };
+
+    window.exportBackup = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "meu_controle_backup.json";
+      a.click();
+    };
+
+    window.importBackup = async (file) => {
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state = { ...defaultState(), ...parsed };
+        saveState(true); render(); showToast("Backup restaurado!");
+      } catch { showToast("JSON inválido."); }
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; render(); });
+    });
+    document.getElementById("btnPull").addEventListener("click", () => {
+      if (activeTab === "ajustes") pullFromSheet();
+      else { activeTab = "ajustes"; render(); showToast("Confira a URL /exec em Ajustes."); }
+    });
+    document.getElementById("btnAdd").addEventListener("click", () => {
+      if (activeTab === "cartoes") openCardModal(null);
+      if (activeTab === "avista") openCashModal(null);
+    });
+
+    render();
+  </script>
+</body>
+</html>
