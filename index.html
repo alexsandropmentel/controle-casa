@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Controle Casa" />
-  <title>Controle Casa — Acertos & Cartões</title>
+  <title>Controle Casa — Despesas & Cartões</title>
   <style>
     :root {
       --bg: #f4f6fa;
@@ -147,7 +148,7 @@
       box-shadow: var(--shadow);
     }
     .hero-label { font-size: 12px; opacity: 0.88; }
-    .hero-value { font-size: 32px; font-weight: 800; margin: 4px 0 12px; letter-spacing: -0.5px; }
+    .hero-value { font-size: 34px; font-weight: 800; margin: 4px 0 12px; letter-spacing: -0.5px; }
     .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hero-mini {
       background: rgba(255, 255, 255, 0.15);
@@ -170,19 +171,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 4px 2px 8px;
+      margin: 4px 2px 6px;
       font-size: 15px;
       font-weight: 700;
     }
-
-    .progress-track {
-      height: 8px;
-      background: var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0;
-    }
-    .progress-fill { height: 100%; background: var(--positive); transition: width 0.25s ease; }
 
     .row {
       display: flex;
@@ -305,7 +297,7 @@
       background: var(--nav-bg);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
     }
     .tab-btn {
@@ -367,7 +359,6 @@
     .num { font-variant-numeric: tabular-nums; }
     .pos { color: var(--positive); }
     .neg { color: var(--danger); }
-    .warn-text { color: var(--warning); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .stack { display: flex; flex-direction: column; gap: 8px; }
     .card-item {
@@ -390,7 +381,7 @@
 <body>
   <header>
     <div class="header-title">
-      <span id="headerLabel">Acertos</span>
+      <span id="headerLabel">Resumo</span>
       <span class="unsync-dot" id="unsyncDot" title="Alterações pendentes de envio"></span>
     </div>
     <div class="header-actions">
@@ -402,9 +393,8 @@
   <main id="app"></main>
 
   <nav class="tab-bar">
-    <button class="tab-btn active" type="button" data-tab="acertos"><span>⇄</span><span>Acertos</span></button>
+    <button class="tab-btn active" type="button" data-tab="resumo"><span>📊</span><span>Resumo</span></button>
     <button class="tab-btn" type="button" data-tab="cartoes"><span>💳</span><span>Cartões</span></button>
-    <button class="tab-btn" type="button" data-tab="avista"><span>💵</span><span>À vista</span></button>
     <button class="tab-btn" type="button" data-tab="ajustes"><span>⚙️</span><span>Ajustes</span></button>
   </nav>
 
@@ -415,9 +405,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "controle_casa_pwa_state_v6_bruno";
-    const OWNERS_CARD = ["Meu", "Parceiro", "Conta da casa", "Sam", "Andrea", "Dividido", "Outros"];
-    const OWNERS_CASH = ["Meu", "Parceiro", "Conta da casa", "Sam", "Andrea", "Outros"];
+    const STORAGE_KEY = "controle_casa_pwa_state_v7_planilha";
+    const OWNERS_CARD = ["Parceiro", "Conta da casa", "Sam", "Andrea", "Outros"];
     const DEFAULT_CARDS = [
       { id: "card_itau", cartao: "Cartão de crédito Itaú", titular: "Parceiro", diaFechamento: null, diaVencimento: null },
       { id: "card_riachuelo", cartao: "Cartão Riachuelo", titular: "Parceiro", diaFechamento: null, diaVencimento: null },
@@ -432,7 +421,7 @@
     const START_YEAR = 2026;
     const START_MONTH = 11; // Novembro/2026 = 0; Janeiro/2027 = 2
 
-    let activeTab = "acertos";
+    let activeTab = "resumo";
     let cardScope = 0;
     let cardFilter = "Todos";
     let ownerFilter = "Todos";
@@ -458,10 +447,8 @@
         webAppURL: "",
         theme: "light",
         hasUnsynced: false,
-        config: { tetoMensal: 0, ultimaSincronizacao: "" },
+        config: { ultimaSincronizacao: "" },
         cartoes: [],
-        aVista: [],
-        entradas: [],
         statusMensal: [],
         cartoesConfig: DEFAULT_CARDS.map(c => ({ ...c }))
       };
@@ -490,8 +477,6 @@
           partnerLabel: clean(parsed.partnerLabel) || "Bruno",
           config: { ...base.config, ...(parsed.config || {}) },
           cartoes: Array.isArray(parsed.cartoes) ? parsed.cartoes : [],
-          aVista: Array.isArray(parsed.aVista) ? parsed.aVista : [],
-          entradas: Array.isArray(parsed.entradas) ? parsed.entradas : [],
           statusMensal: Array.isArray(parsed.statusMensal) ? parsed.statusMensal : [],
           cartoesConfig: cardsCfg
         };
@@ -515,11 +500,6 @@
       return key;
     }
     function brl(v) { return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
-    function brlSigned(v) {
-      const n = Number(v) || 0;
-      if (Math.abs(n) <= 0.004) return brl(0);
-      return (n > 0 ? "+" : "−") + brl(Math.abs(n));
-    }
 
     function monthTitle(idx) {
       const total = START_YEAR * 12 + (START_MONTH - 1) + Math.max(0, Number(idx) || 0);
@@ -555,11 +535,6 @@
     }
 
     function cardConfigById(id) { return (state.cartoesConfig || []).find(c => c.id === id) || null; }
-    function cardConfigByName(name) { return (state.cartoesConfig || []).find(c => c.cartao === name) || null; }
-    function cardOwner(name) {
-      const cfg = cardConfigByName(name);
-      return cfg && clean(cfg.titular) ? clean(cfg.titular) : "Parceiro";
-    }
     function cardConfigsSorted() { return (state.cartoesConfig || []).slice().sort((a, b) => a.cartao.localeCompare(b.cartao, "pt-BR")); }
 
     function installmentInfo(card, month) {
@@ -580,22 +555,6 @@
       const last = first + count - 1;
       const remCount = month < first ? count : (month >= last ? 0 : last - month);
       return { active, label: active ? `${step}/${count}` : (month < first ? "Futuro" : "Encerrado"), monthly: active ? piece : 0, remaining: remCount * piece };
-    }
-
-    function cardShare(card, person, month) {
-      const info = installmentInfo(card, month);
-      if (!info.active) return 0;
-      const divisor = card.repeticao === "Parcelado" ? Math.max(1, Number(card.parcelas) || 1) : 1;
-      const piece = (Number(card.valorTotalOuMensal) || 0) / divisor;
-      if (card.deQuemE === "Dividido") {
-        const custom = (Number(card.meu) || 0) + (Number(card.bruno) || 0) + (Number(card.casa) || 0);
-        if (custom <= 0.004) return (person === "Meu" || person === "Parceiro") ? piece / 2 : 0;
-        if (person === "Meu") return (Number(card.meu) || 0) / divisor;
-        if (person === "Parceiro") return (Number(card.bruno) || 0) / divisor;
-        if (person === "Conta da casa") return (Number(card.casa) || 0) / divisor;
-        return 0;
-      }
-      return card.deQuemE === person ? piece : 0;
     }
 
     function normType(t) {
@@ -623,46 +582,6 @@
       render();
     }
 
-    function computeSettlements(month) {
-      const peopleKeys = ["Parceiro", "Conta da casa", "Sam", "Andrea", "Outros"];
-      (state.cartoes || []).forEach(c => {
-        const o = cardOwner(c.cartao);
-        if (o !== "Meu" && !peopleKeys.includes(o)) peopleKeys.push(o);
-      });
-      (state.cartoesConfig || []).forEach(c => {
-        if (c.titular && c.titular !== "Meu" && !peopleKeys.includes(c.titular)) peopleKeys.push(c.titular);
-      });
-
-      const rows = [];
-      for (const personKey of peopleKeys) {
-        let theyOwe = 0, iOwe = 0;
-        const entries = [];
-        for (const card of (state.cartoes || [])) {
-          const owner = cardOwner(card.cartao);
-          const info = installmentInfo(card, month);
-          if (owner === "Meu") {
-            const amt = cardShare(card, personKey, month);
-            if (amt > 0.004) { theyOwe += amt; entries.push({ dir: "in", src: `${card.cartao} (${info.label})`, desc: card.descricao, amt }); }
-          } else if (owner === personKey) {
-            const amt = cardShare(card, "Meu", month);
-            if (amt > 0.004) { iOwe += amt; entries.push({ dir: "out", src: `${card.cartao} (${info.label})`, desc: card.descricao, amt }); }
-          }
-        }
-        for (const cash of (state.aVista || [])) {
-          if (Number(cash.mesIndex) === month && cash.deQuemE === personKey && (Number(cash.valor) || 0) > 0.004) {
-            const amt = Number(cash.valor) || 0;
-            theyOwe += amt;
-            entries.push({ dir: "in", src: cash.formaPagamento, desc: cash.descricao, amt });
-          }
-        }
-        if (theyOwe > 0.004 || iOwe > 0.004) {
-          const settled = isDone(month, "reembolso", personKey);
-          rows.push({ personKey, person: displayPerson(personKey), theyOwe, iOwe, net: theyOwe - iOwe, entries, settled });
-        }
-      }
-      return rows.sort((a, b) => (a.settled === b.settled ? Math.abs(b.net) - Math.abs(a.net) : (a.settled ? 1 : -1)));
-    }
-
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -674,9 +593,9 @@
     function syncChrome() {
       document.documentElement.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
       document.getElementById("unsyncDot").classList.toggle("show", Boolean(state.hasUnsynced));
-      const titles = { acertos: "Acertos", cartoes: "Cartões", avista: "À vista", ajustes: "Ajustes" };
+      const titles = { resumo: "Resumo", cartoes: "Cartões", ajustes: "Ajustes" };
       document.getElementById("headerLabel").textContent = titles[activeTab];
-      document.getElementById("btnAdd").style.display = (activeTab === "cartoes" || activeTab === "avista") ? "grid" : "none";
+      document.getElementById("btnAdd").style.display = (activeTab === "cartoes") ? "grid" : "none";
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
     }
 
@@ -695,79 +614,79 @@
       `;
     }
 
-    function renderAcertos() {
+    function renderResumo() {
       const m = state.selectedMonth;
-      const rows = computeSettlements(m);
-      const theyOwe = rows.reduce((s, r) => s + r.theyOwe, 0);
-      const iOwe = rows.reduce((s, r) => s + r.iOwe, 0);
-      const net = theyOwe - iOwe;
+      const activeItems = (state.cartoes || []).map(c => ({ c, info: installmentInfo(c, m) })).filter(x => x.info.active);
+      const totalMonth = activeItems.reduce((s, x) => s + x.info.monthly, 0);
 
-      const totalMonthCards = (state.cartoes || []).reduce((s, c) => s + installmentInfo(c, m).monthly, 0);
-      const myCard = (state.cartoes || []).reduce((s, c) => s + cardShare(c, "Meu", m), 0);
-      const myCash = (state.aVista || []).filter(c => Number(c.mesIndex) === m && c.deQuemE === "Meu").reduce((s, c) => s + (Number(c.valor) || 0), 0);
-      const extra = (state.entradas || []).reduce((s, e) => {
-        const cnt = Math.max(1, Number(e.parcelas) || 1);
-        const val = Number(e.valorTotalOuMensal) || 0;
-        const f = Number(e.primeiroMesIndex) || 0;
-        if (e.repeticao === "Mensal" || e.repeticao === "Recorrente") return s + (m >= f ? val : 0);
-        if (e.repeticao === "Único") return s + (m === f ? val : 0);
-        const step = m - f + 1;
-        return s + (step >= 1 && step <= cnt ? val / cnt : 0);
-      }, 0);
-      const mySpent = myCard + myCash;
-      const budget = Math.max(0, (Number(state.config.tetoMensal) || 0) + extra);
-      const ratio = budget > 0 ? Math.min(1, mySpent / budget) : 0;
+      // Total por responsável (exatamente como a aba Resumo da planilha)
+      const byOwnerMap = {};
+      OWNERS_CARD.forEach(o => { byOwnerMap[o] = 0; });
+      activeItems.forEach(({ c, info }) => {
+        const key = byOwnerMap[c.deQuemE] !== undefined ? c.deQuemE : "Outros";
+        byOwnerMap[key] += info.monthly;
+      });
+      const ownerRows = OWNERS_CARD.map(k => ({
+        key: k,
+        label: displayPerson(k),
+        total: byOwnerMap[k],
+        count: activeItems.filter(x => (byOwnerMap[x.c.deQuemE] !== undefined ? x.c.deQuemE : "Outros") === k).length
+      }));
 
-      const invoices = cardConfigsSorted().map(cfg => {
-        const total = (state.cartoes || []).filter(c => c.cartao === cfg.cartao).reduce((s, c) => s + installmentInfo(c, m).monthly, 0);
-        return { name: cfg.cartao, owner: displayPerson(cfg.titular), total, paid: isDone(m, "fatura", cfg.cartao) };
-      }).filter(x => x.total > 0.004);
+      // Total por cartão (exatamente como a aba Resumo da planilha)
+      const cardRows = cardConfigsSorted().map(cfg => {
+        const items = activeItems.filter(x => x.c.cartao === cfg.cartao);
+        const total = items.reduce((s, x) => s + x.info.monthly, 0);
+        return {
+          name: cfg.cartao,
+          owner: displayPerson(cfg.titular),
+          total,
+          count: items.length,
+          paid: isDone(m, "fatura", cfg.cartao)
+        };
+      });
+
+      const activeCardsCount = cardRows.filter(x => x.total > 0.004).length;
 
       return `
         ${monthBarHTML()}
         <div class="hero">
-          <div class="hero-label">${net >= 0 ? "Saldo líquido a seu favor" : "Saldo líquido a pagar"}</div>
-          <div class="hero-value num">${brlSigned(net)}</div>
+          <div class="hero-label">Total de despesas em ${escapeHtml(monthTitle(m))}</div>
+          <div class="hero-value num">${brl(totalMonth)}</div>
           <div class="hero-grid">
-            <div class="hero-mini"><small>Me devem</small><strong class="num">${brl(theyOwe)}</strong></div>
-            <div class="hero-mini"><small>Eu devo</small><strong class="num">${brl(iOwe)}</strong></div>
+            <div class="hero-mini"><small>Lançamentos ativos</small><strong class="num">${activeItems.length}</strong></div>
+            <div class="hero-mini"><small>Cartões com fatura</small><strong class="num">${activeCardsCount}</strong></div>
           </div>
         </div>
 
+        <div class="section-head"><span>Resumo por responsável</span></div>
         <div class="card">
-          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
-            <span>Total de cartões no mês</span>
-            <span class="num">${brl(totalMonthCards)}</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${(ratio * 100).toFixed(1)}%"></div></div>
-          <div class="muted num">Minha parte: ${brl(mySpent)}${budget > 0 ? " · Teto: " + brl(budget) : " · Planilha em modo leitura"}</div>
-        </div>
-
-        <div class="section-head"><span>Acertos por responsável</span></div>
-        <div class="card">
-          ${rows.length === 0 ? `<div class="muted">Nenhum acerto neste mês. Use <strong>↻ Baixar</strong> em Ajustes para puxar a planilha do Bruno.</div>` : rows.map(r => `
-            <div class="row" data-action="person-detail" data-person="${escapeHtml(r.personKey)}">
+          ${ownerRows.map(r => `
+            <div class="row" data-action="owner-detail" data-owner="${escapeHtml(r.key)}">
               <div style="display:flex;align-items:center;gap:10px;">
-                <div class="avatar">${escapeHtml(r.person.slice(0,1).toUpperCase())}</div>
+                <div class="avatar">${escapeHtml(r.label.slice(0, 1).toUpperCase())}</div>
                 <div>
-                  <div style="font-weight:700;font-size:14px;">${escapeHtml(r.person)} ${r.settled ? `<span class="pill">Acertado</span>` : ""}</div>
-                  <div class="muted num">Me deve ${brl(r.theyOwe)} · Devo ${brl(r.iOwe)}</div>
+                  <div style="font-weight:700;font-size:14px;">${escapeHtml(r.label)}</div>
+                  <div class="muted">${r.count} ${r.count === 1 ? "lançamento" : "lançamentos"}</div>
                 </div>
               </div>
-              <div class="num ${r.settled ? "muted" : (r.net >= 0 ? "pos" : "neg")}" style="font-weight:800;">${brlSigned(r.net)} ›</div>
+              <div class="num" style="font-weight:800;">${brl(r.total)} ›</div>
             </div>
           `).join("")}
         </div>
 
-        <div class="section-head"><span>Faturas do mês</span></div>
+        <div class="section-head"><span>Resumo por cartão</span></div>
         <div class="card">
-          ${invoices.length === 0 ? `<div class="muted">Nenhuma fatura neste mês.</div>` : invoices.map(inv => `
+          ${cardRows.length === 0 ? `<div class="muted">Nenhum cartão cadastrado. Use <strong>↻ Baixar</strong> em Ajustes.</div>` : cardRows.map(inv => `
             <div class="row" data-action="toggle-invoice" data-invoice="${escapeHtml(inv.name)}">
               <div>
                 <div style="font-weight:700;font-size:14px;">${escapeHtml(inv.name)}</div>
-                <div class="muted num">Titular: ${escapeHtml(inv.owner)} · ${brl(inv.total)}</div>
+                <div class="muted">Titular: ${escapeHtml(inv.owner)} · ${inv.count} ${inv.count === 1 ? "item" : "itens"}</div>
               </div>
-              <span class="pill ${inv.paid ? "" : "warn"}">${inv.paid ? "✓ Paga" : "Pendente"}</span>
+              <div style="text-align:right;">
+                <div class="num" style="font-weight:800;font-size:14px;">${brl(inv.total)}</div>
+                ${inv.total > 0.004 ? `<span class="pill ${inv.paid ? "" : "warn"}">${inv.paid ? "✓ Paga" : "Pendente"}</span>` : `<span class="muted">R$ 0,00</span>`}
+              </div>
             </div>
           `).join("")}
         </div>
@@ -827,45 +746,28 @@
       `;
     }
 
-    function renderAvista() {
-      const m = state.selectedMonth;
-      const items = (state.aVista || []).filter(c => Number(c.mesIndex) === m);
-      const myTotal = items.filter(c => c.deQuemE === "Meu").reduce((s, c) => s + (Number(c.valor) || 0), 0);
-      const otherTotal = items.filter(c => c.deQuemE !== "Meu").reduce((s, c) => s + (Number(c.valor) || 0), 0);
-      return `
-        ${monthBarHTML()}
-        <div class="card hero-grid" style="text-align:left;">
-          <div><div class="muted">Meu gasto</div><strong class="num" style="font-size:18px;">${brl(myTotal)}</strong></div>
-          <div style="text-align:right;"><div class="muted">Adiantado</div><strong class="num warn-text" style="font-size:18px;">${brl(otherTotal)}</strong></div>
-        </div>
-        <div class="card">
-          ${items.length === 0
-            ? `<div class="muted stack"><span>Nenhum gasto à vista neste mês.</span><button class="btn-primary" type="button" data-action="add-cash">+ Novo gasto à vista</button></div>`
-            : items.map(c => `
-              <div class="row" data-action="edit-cash" data-id="${escapeHtml(c.id)}">
-                <div>
-                  <div style="font-weight:700;font-size:14px;">${escapeHtml(c.descricao)}</div>
-                  <div class="muted">${escapeHtml(c.dataTexto)} · ${escapeHtml(c.formaPagamento)} · ${escapeHtml(displayPerson(c.deQuemE))}</div>
-                </div>
-                <div class="num" style="font-weight:800;">${brl(c.valor)}</div>
-              </div>
-            `).join("")}
-        </div>
-      `;
-    }
-
     function renderAjustes() {
       const configs = cardConfigsSorted();
       return `
         <div class="card stack">
-          <div style="font-weight:700;">Nome da pessoa parceira (para acertos)</div>
+          <div style="font-weight:700;">Google Sheets (Web App /exec)</div>
+          <input class="field-input" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(state.webAppURL || "")}" />
+          <div class="muted">Última sinc.: ${state.config.ultimaSincronizacao ? escapeHtml(new Date(state.config.ultimaSincronizacao).toLocaleString("pt-BR")) : "Ainda não sincronizado"}</div>
+          <div class="grid-2">
+            <button class="btn-secondary" type="button" data-action="pull-sheet">↓ Baixar</button>
+            <button class="btn-primary" type="button" data-action="push-sheet">↑ Enviar</button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div style="font-weight:700;">Nome da pessoa parceira</div>
           <input class="field-input" id="partnerInput" placeholder="Ex.: Bruno" value="${escapeHtml(state.partnerLabel || "Bruno")}" />
           <button class="btn-primary" type="button" data-action="save-partner">Salvar nome</button>
         </div>
 
         <div class="card stack">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:700;">Cartões da planilha (editar nome e titular)</span>
+            <span style="font-weight:700;">Cartões (Listas da planilha)</span>
             <button class="btn-mini" type="button" data-action="add-card-cfg">+ Novo cartão</button>
           </div>
           <div class="stack">${configs.map(cfg => `
@@ -890,22 +792,6 @@
         </div>
 
         <div class="card stack">
-          <div style="font-weight:700;">Teto mensal (R$)</div>
-          <input class="field-input" id="capInput" type="number" step="0.01" min="0" value="${Number(state.config.tetoMensal) || 0}" />
-          <button class="btn-primary" type="button" data-action="save-cap">Guardar teto</button>
-        </div>
-
-        <div class="card stack">
-          <div style="font-weight:700;">Google Sheets (Web App /exec)</div>
-          <input class="field-input" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(state.webAppURL || "")}" />
-          <div class="muted">Última sinc.: ${state.config.ultimaSincronizacao ? escapeHtml(new Date(state.config.ultimaSincronizacao).toLocaleString("pt-BR")) : "Ainda não sincronizado"}</div>
-          <div class="grid-2">
-            <button class="btn-secondary" type="button" data-action="pull-sheet">↓ Baixar</button>
-            <button class="btn-primary" type="button" data-action="push-sheet">↑ Enviar</button>
-          </div>
-        </div>
-
-        <div class="card stack">
           <div style="font-weight:700;">Backup JSON e reset</div>
           <div class="grid-2">
             <button class="btn-secondary" type="button" data-action="export-backup">Exportar</button>
@@ -913,7 +799,7 @@
               Restaurar <input type="file" accept=".json" id="importBackupInput" style="display:none" />
             </label>
           </div>
-          <button class="btn-danger" type="button" data-action="reset-all">Zerar todos os dados (modo inicial)</button>
+          <button class="btn-danger" type="button" data-action="reset-all">Zerar dados locais</button>
         </div>
       `;
     }
@@ -927,9 +813,36 @@
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
+    function openOwnerDetail(ownerKey) {
+      const m = state.selectedMonth;
+      const items = (state.cartoes || [])
+        .map(c => ({ c, info: installmentInfo(c, m) }))
+        .filter(x => x.info.active && x.c.deQuemE === ownerKey);
+      const total = items.reduce((s, x) => s + x.info.monthly, 0);
+      const label = displayPerson(ownerKey);
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:17px;">${escapeHtml(label)}</strong>
+          <button type="button" data-action="close-modal">✕</button>
+        </div>
+        <div class="num" style="font-size:26px;font-weight:800;">${brl(total)}</div>
+        <div class="stack">
+          ${items.length === 0 ? `<div class="muted">Sem lançamentos neste mês.</div>` : items.map(({ c, info }) => `
+            <div class="row" style="cursor:default;">
+              <div>
+                <div style="font-weight:600;font-size:14px;">${escapeHtml(c.descricao)}</div>
+                <div class="muted">${escapeHtml(c.cartao)} · ${escapeHtml(info.label)}</div>
+              </div>
+              <strong class="num">${brl(info.monthly)}</strong>
+            </div>
+          `).join("")}
+        </div>
+        <button class="btn-primary" type="button" data-action="filter-by-owner-go" data-owner="${escapeHtml(ownerKey)}">Ver na aba Cartões</button>
+      `);
+    }
+
     function openCardConfigModal(id) {
       const ex = id ? cardConfigById(id) : null;
-      const titularOptions = ["Parceiro", "Conta da casa", "Sam", "Andrea", "Meu", "Outros"];
       openModal(`
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:16px;">${ex ? "Editar cartão" : "Novo cartão"}</strong>
@@ -937,7 +850,7 @@
         </div>
         <input class="field-input" id="cfgName" placeholder="Nome do cartão" value="${escapeHtml(ex?.cartao || "")}" />
         <select class="field-input" id="cfgOwner">
-          ${titularOptions.map(t => `<option value="${t}" ${ex?.titular===t?"selected":""}>Titular: ${escapeHtml(displayPerson(t))}</option>`).join("")}
+          ${OWNERS_CARD.map(t => `<option value="${t}" ${ex?.titular===t?"selected":""}>Titular: ${escapeHtml(displayPerson(t))}</option>`).join("")}
         </select>
         <div class="grid-2">
           <input class="field-input" id="cfgClose" type="number" min="1" max="31" placeholder="Dia fechamento (opc.)" value="${ex?.diaFechamento ?? ""}" />
@@ -945,26 +858,6 @@
         </div>
         <button class="btn-primary" type="button" data-action="save-card-cfg" data-id="${escapeHtml(ex?.id || "")}">Salvar cartão</button>
         ${ex ? `<button class="btn-danger" type="button" data-action="delete-card-cfg" data-id="${escapeHtml(ex.id)}">Remover cartão</button>` : ""}
-      `);
-    }
-
-    function openPersonDetail(personKey) {
-      const r = computeSettlements(state.selectedMonth).find(x => x.personKey === personKey);
-      if (!r) return;
-      const summary = `${r.person} (${monthTitle(state.selectedMonth)}): líquido ${brlSigned(r.net)}`;
-      openModal(`
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:17px;">${escapeHtml(r.person)}</strong>
-          <button type="button" data-action="close-modal">✕</button>
-        </div>
-        <div class="num ${r.net >= 0 ? "pos" : "neg"}" style="font-size:26px;font-weight:800;">${brlSigned(r.net)}</div>
-        <div class="stack">
-          ${r.entries.map(e => `<div class="row" style="cursor:default;"><div><div>${escapeHtml(e.desc)}</div><div class="muted">${escapeHtml(e.src)}</div></div><strong class="num ${e.dir==="in"?"pos":"neg"}">${e.dir==="in"?"+":"−"}${brl(e.amt)}</strong></div>`).join("")}
-        </div>
-        <button class="btn-secondary" type="button" data-action="copy-summary" data-summary="${escapeHtml(summary)}">Copiar resumo</button>
-        <button class="btn-primary" type="button" data-action="toggle-settlement" data-person="${escapeHtml(r.personKey)}">
-          ${r.settled ? "Reabrir acerto" : "Marcar como acertado"}
-        </button>
       `);
     }
 
@@ -977,28 +870,13 @@
         <select class="field-input" id="mCard">${list.map(cfg => `<option value="${escapeHtml(cfg.cartao)}" ${ex?.cartao===cfg.cartao?"selected":""}>${escapeHtml(cfg.cartao)}</option>`).join("")}</select>
         <input class="field-input" id="mDesc" placeholder="Descrição" value="${escapeHtml(ex?.descricao || "")}" />
         <select class="field-input" id="mRep">
-          ${["Único","Parcelado","Recorrente","Mensal"].map(r => `<option value="${r}" ${ex?.repeticao===r?"selected":""}>${r}</option>`).join("")}
+          ${["Único","Parcelado","Recorrente"].map(r => `<option value="${r}" ${ex?.repeticao===r?"selected":""}>${r}</option>`).join("")}
         </select>
         <input class="field-input" id="mVal" type="number" step="0.01" placeholder="Valor total ou mensal" value="${ex?.valorTotalOuMensal ?? ""}" />
         <input class="field-input" id="mParc" type="number" min="1" max="48" placeholder="Parcelas" value="${ex?.parcelas || 1}" />
         <select class="field-input" id="mOwner">${OWNERS_CARD.map(o => `<option value="${o}" ${ex?.deQuemE===o?"selected":""}>${escapeHtml(displayPerson(o))}</option>`).join("")}</select>
         <button class="btn-primary" type="button" data-action="save-card" data-id="${escapeHtml(ex ? ex.id : "")}">Guardar</button>
         ${ex ? `<button class="btn-danger" type="button" data-action="delete-card" data-id="${escapeHtml(ex.id)}">Apagar lançamento</button>` : ""}
-      `);
-    }
-
-    function openCashModal(id) {
-      const ex = id != null ? (state.aVista || []).find(c => String(c.id) === String(id)) : null;
-      const todayBR = new Date().toLocaleDateString("pt-BR");
-      openModal(`
-        <strong style="font-size:16px;">${ex ? "Editar gasto à vista" : "Novo gasto à vista"}</strong>
-        <input class="field-input" id="cDate" value="${escapeHtml(ex?.dataTexto || todayBR)}" placeholder="dd/mm/aaaa" />
-        <input class="field-input" id="cDesc" placeholder="Descrição" value="${escapeHtml(ex?.descricao || "")}" />
-        <select class="field-input" id="cPay">${["Pix","Débito","Dinheiro","Outro à vista"].map(p => `<option value="${p}" ${ex?.formaPagamento===p?"selected":""}>${p}</option>`).join("")}</select>
-        <input class="field-input" id="cVal" type="number" step="0.01" placeholder="Valor" value="${ex?.valor ?? ""}" />
-        <select class="field-input" id="cOwner">${OWNERS_CASH.map(o => `<option value="${o}" ${ex?.deQuemE===o?"selected":""}>${escapeHtml(displayPerson(o))}</option>`).join("")}</select>
-        <button class="btn-primary" type="button" data-action="save-cash" data-id="${escapeHtml(ex ? ex.id : "")}">Guardar</button>
-        ${ex ? `<button class="btn-danger" type="button" data-action="delete-cash" data-id="${escapeHtml(ex.id)}">Apagar lançamento</button>` : ""}
       `);
     }
 
@@ -1027,9 +905,8 @@
     function render() {
       syncChrome();
       const app = document.getElementById("app");
-      if (activeTab === "acertos") app.innerHTML = renderAcertos();
+      if (activeTab === "resumo") app.innerHTML = renderResumo();
       else if (activeTab === "cartoes") app.innerHTML = renderCartoes();
-      else if (activeTab === "avista") app.innerHTML = renderAvista();
       else app.innerHTML = renderAjustes();
       bindDynamicControls();
     }
@@ -1044,8 +921,6 @@
         if (data.ok === false) throw new Error(data.error || "Erro na planilha");
         state.config = { ...state.config, ...(data.config || {}) };
         state.cartoes = data.cartoes || [];
-        state.aVista = data.aVista || [];
-        state.entradas = data.entradas || [];
         state.statusMensal = data.statusMensal || [];
         if (Array.isArray(data.cartoesConfig) && data.cartoesConfig.length) {
           state.cartoesConfig = data.cartoesConfig.map((c, i) => ({
@@ -1069,8 +944,6 @@
         const payload = {
           config: { ...state.config, ultimaSincronizacao: new Date().toISOString() },
           cartoes: state.cartoes,
-          aVista: state.aVista,
-          entradas: state.entradas,
           statusMensal: state.statusMensal,
           cartoesConfig: state.cartoesConfig
         };
@@ -1107,19 +980,18 @@
       if (action === "month-next") { state.selectedMonth = state.selectedMonth + 1; saveState(false); return render(); }
       if (action === "month-today") { state.selectedMonth = currentMonthIndex(); saveState(false); return render(); }
 
+      if (action === "owner-detail") return openOwnerDetail(actionEl.dataset.owner);
+      if (action === "filter-by-owner-go") {
+        ownerFilter = actionEl.dataset.owner;
+        cardScope = 0;
+        activeTab = "cartoes";
+        closeModal();
+        return render();
+      }
       if (action === "owner-filter") { ownerFilter = actionEl.dataset.owner; return render(); }
       if (action === "reset-card-filters") { cardScope = 0; cardFilter = "Todos"; ownerFilter = "Todos"; cardSearch = ""; return render(); }
 
-      if (action === "person-detail") return openPersonDetail(actionEl.dataset.person);
       if (action === "toggle-invoice") return toggleStatus(state.selectedMonth, "fatura", actionEl.dataset.invoice);
-      if (action === "toggle-settlement") {
-        toggleStatus(state.selectedMonth, "reembolso", actionEl.dataset.person);
-        return closeModal();
-      }
-      if (action === "copy-summary") {
-        navigator.clipboard?.writeText(actionEl.dataset.summary || "");
-        return showToast("Resumo copiado!");
-      }
 
       if (action === "add-card") return openCardModal(null);
       if (action === "edit-card") return openCardModal(actionEl.dataset.id);
@@ -1136,8 +1008,7 @@
           valorTotalOuMensal: Number(document.getElementById("mVal").value) || 0,
           parcelas: Math.max(1, Number(document.getElementById("mParc").value) || 1),
           primeiroMesIndex: existing ? existing.primeiroMesIndex : state.selectedMonth,
-          deQuemE: document.getElementById("mOwner").value,
-          meu: 0, bruno: 0, casa: 0
+          deQuemE: document.getElementById("mOwner").value
         };
         if (!item.descricao || item.valorTotalOuMensal <= 0) return showToast("Preencha descrição e valor.");
         const idx = state.cartoes.findIndex(c => Number(c.id) === Number(item.id));
@@ -1148,32 +1019,6 @@
         const id = Number(actionEl.dataset.id);
         if (!confirm("Deseja realmente excluir este lançamento?")) return;
         state.cartoes = state.cartoes.filter(c => Number(c.id) !== id);
-        saveState(true); closeModal(); render(); return showToast("Excluído.");
-      }
-
-      if (action === "add-cash") return openCashModal(null);
-      if (action === "edit-cash") return openCashModal(actionEl.dataset.id);
-      if (action === "save-cash") {
-        const id = actionEl.dataset.id ? Number(actionEl.dataset.id) : null;
-        const item = {
-          id: id || Date.now(),
-          dataTexto: clean(document.getElementById("cDate").value) || new Date().toLocaleDateString("pt-BR"),
-          mesIndex: state.selectedMonth,
-          categoria: "Outros",
-          descricao: clean(document.getElementById("cDesc").value),
-          formaPagamento: document.getElementById("cPay").value,
-          valor: Number(document.getElementById("cVal").value) || 0,
-          deQuemE: document.getElementById("cOwner").value
-        };
-        if (!item.descricao || item.valor <= 0) return showToast("Preencha descrição e valor.");
-        const idx = state.aVista.findIndex(c => Number(c.id) === Number(item.id));
-        if (idx >= 0) state.aVista[idx] = item; else state.aVista.unshift(item);
-        saveState(true); closeModal(); render(); return showToast("Salvo!");
-      }
-      if (action === "delete-cash") {
-        const id = Number(actionEl.dataset.id);
-        if (!confirm("Deseja realmente excluir este lançamento?")) return;
-        state.aVista = state.aVista.filter(c => Number(c.id) !== id);
         saveState(true); closeModal(); render(); return showToast("Excluído.");
       }
 
@@ -1228,10 +1073,6 @@
 
       if (action === "theme-light") { state.theme = "light"; saveState(false); return render(); }
       if (action === "theme-dark") { state.theme = "dark"; saveState(false); return render(); }
-      if (action === "save-cap") {
-        state.config.tetoMensal = Math.max(0, Number(document.getElementById("capInput").value) || 0);
-        saveState(true); return showToast("Teto atualizado.");
-      }
       if (action === "pull-sheet") return pullFromSheet();
       if (action === "push-sheet") return pushToSheet();
       if (action === "export-backup") {
@@ -1243,13 +1084,13 @@
         return;
       }
       if (action === "reset-all") {
-        if (!confirm("Zerar cartões, lançamentos, acertos e configurações para iniciar do zero?")) return;
+        if (!confirm("Zerar todos os dados locais para iniciar do zero?")) return;
         const keepTheme = state.theme;
         const keepUrl = state.webAppURL;
         state = { ...defaultState(), theme: keepTheme, webAppURL: keepUrl };
         writeStorage(JSON.stringify(state));
         cardFilter = "Todos"; ownerFilter = "Todos"; cardSearch = "";
-        render(); return showToast("App zerado para início.");
+        render(); return showToast("App zerado.");
       }
     });
 
@@ -1262,7 +1103,6 @@
     });
     document.getElementById("btnAdd").addEventListener("click", () => {
       if (activeTab === "cartoes") openCardModal(null);
-      if (activeTab === "avista") openCashModal(null);
     });
 
     render();
