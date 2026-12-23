@@ -492,8 +492,10 @@
         .replace(/'/g, "&#39;");
     }
     function escapeJs(s) {
-      return String(s || "")..replaceAll("/", "\\").replace(/'/g, "\'");
-    }
+  return String(s || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'");
+}
 
     function brl(v) {
       return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
