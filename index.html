@@ -370,7 +370,6 @@
     .neg { color: var(--danger); }
     .warn-text { color: var(--warning); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .stack { display: flex; flex-direction: column; gap: 8px; }
     .card-item {
       border: 1px solid var(--border);
@@ -417,9 +416,14 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "controle_casa_pwa_state_v2";
+    const STORAGE_KEY = "controle_casa_pwa_state_v3";
     const OWNERS_CARD = ["Meu", "Parceiro", "Conta da casa", "Dividido", "Outros"];
     const OWNERS_CASH = ["Meu", "Parceiro", "Conta da casa", "Outros"];
+    const DEFAULT_CARDS = [
+      { id: "card_1", cartao: "Cartão 1", titular: "Meu", diaFechamento: null, diaVencimento: null },
+      { id: "card_2", cartao: "Cartão 2", titular: "Meu", diaFechamento: null, diaVencimento: null },
+      { id: "card_3", cartao: "Cartão 3", titular: "Parceiro", diaFechamento: null, diaVencimento: null }
+    ];
 
     const START_YEAR = 2026;
     const START_MONTH = 11; // Nov/2026 = 0
@@ -445,7 +449,7 @@
         aVista: [],
         entradas: [],
         statusMensal: [],
-        cartoesConfig: []
+        cartoesConfig: DEFAULT_CARDS.map(c => ({ ...c }))
       };
     }
 
@@ -454,15 +458,17 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
+        const base = defaultState();
+        const cardsCfg = Array.isArray(parsed.cartoesConfig) ? parsed.cartoesConfig : base.cartoesConfig;
         return {
-          ...defaultState(),
+          ...base,
           ...parsed,
-          config: { ...defaultState().config, ...(parsed.config || {}) },
+          config: { ...base.config, ...(parsed.config || {}) },
           cartoes: Array.isArray(parsed.cartoes) ? parsed.cartoes : [],
           aVista: Array.isArray(parsed.aVista) ? parsed.aVista : [],
           entradas: Array.isArray(parsed.entradas) ? parsed.entradas : [],
           statusMensal: Array.isArray(parsed.statusMensal) ? parsed.statusMensal : [],
-          cartoesConfig: Array.isArray(parsed.cartoesConfig) ? parsed.cartoesConfig : []
+          cartoesConfig: cardsCfg
         };
       } catch {
         return defaultState();
@@ -747,7 +753,7 @@
 
         <div class="section-head"><span>Acertos com pessoas</span></div>
         <div class="card">
-          ${rows.length === 0 ? `<div class="muted">Nenhum acerto neste mês. Cadastre cartões em Ajustes e lançamentos em Cartões ou À vista.</div>` : rows.map(r => `
+          ${rows.length === 0 ? `<div class="muted">Nenhum acerto neste mês. Use <strong>Cartões</strong> ou <strong>À vista</strong> (botão <strong>+</strong>) para lançar gastos.</div>` : rows.map(r => `
             <div class="row" onclick="openPersonDetail('${encodeURIComponent(r.personKey)}')">
               <div style="display:flex;align-items:center;gap:10px;">
                 <div class="avatar">${escapeHtml(r.person.slice(0,1).toUpperCase())}</div>
@@ -812,23 +818,21 @@
         </div>
 
         <div class="card">
-          ${configs.length === 0
-            ? `<div class="muted stack"><span>Nenhum cartão cadastrado ainda.</span><button class="btn-secondary" onclick="activeTab='ajustes';render();openCardConfigModal(null);">+ Cadastrar primeiro cartão</button></div>`
-            : (filtered.length === 0
-              ? `<div class="muted">Nenhum lançamento encontrado. Toque em <strong>+</strong> para adicionar.</div>`
-              : filtered.map(c => {
-                const info = installmentInfo(c, m);
-                const amt = info.active ? info.monthly : Number(c.valorTotalOuMensal) || 0;
-                return `
-                  <div class="row" onclick="openCardModal(${c.id})">
-                    <div>
-                      <div style="font-weight:700;font-size:14px;">${escapeHtml(c.descricao)}</div>
-                      <div class="muted">${escapeHtml(c.cartao)} · <span class="pill">${escapeHtml(info.label)}</span> <span class="pill warn">${escapeHtml(displayPerson(c.deQuemE))}</span></div>
-                    </div>
-                    <div class="num" style="font-weight:800;">${brl(amt)}</div>
+          ${filtered.length === 0
+            ? `<div class="muted stack"><span>Nenhum lançamento neste mês.</span><button class="btn-primary" onclick="openCardModal(null)">+ Novo gasto de cartão</button></div>`
+            : filtered.map(c => {
+              const info = installmentInfo(c, m);
+              const amt = info.active ? info.monthly : Number(c.valorTotalOuMensal) || 0;
+              return `
+                <div class="row" onclick="openCardModal(${c.id})">
+                  <div>
+                    <div style="font-weight:700;font-size:14px;">${escapeHtml(c.descricao)}</div>
+                    <div class="muted">${escapeHtml(c.cartao)} · <span class="pill">${escapeHtml(info.label)}</span> <span class="pill warn">${escapeHtml(displayPerson(c.deQuemE))}</span></div>
                   </div>
-                `;
-              }).join(""))}
+                  <div class="num" style="font-weight:800;">${brl(amt)}</div>
+                </div>
+              `;
+            }).join("")}
         </div>
       `;
     }
@@ -847,15 +851,17 @@
           <div style="text-align:right;"><div class="muted">Adiantado</div><strong class="num warn-text" style="font-size:18px;">${brl(otherTotal)}</strong></div>
         </div>
         <div class="card">
-          ${items.length === 0 ? `<div class="muted">Nenhum gasto à vista neste mês. Toque em <strong>+</strong> para adicionar.</div>` : items.map(c => `
-            <div class="row" onclick="openCashModal(${c.id})">
-              <div>
-                <div style="font-weight:700;font-size:14px;">${escapeHtml(c.descricao)}</div>
-                <div class="muted">${escapeHtml(c.dataTexto)} · ${escapeHtml(c.formaPagamento)} · ${escapeHtml(displayPerson(c.deQuemE))}</div>
+          ${items.length === 0
+            ? `<div class="muted stack"><span>Nenhum gasto à vista neste mês.</span><button class="btn-primary" onclick="openCashModal(null)">+ Novo gasto à vista</button></div>`
+            : items.map(c => `
+              <div class="row" onclick="openCashModal(${c.id})">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">${escapeHtml(c.descricao)}</div>
+                  <div class="muted">${escapeHtml(c.dataTexto)} · ${escapeHtml(c.formaPagamento)} · ${escapeHtml(displayPerson(c.deQuemE))}</div>
+                </div>
+                <div class="num" style="font-weight:800;">${brl(c.valor)}</div>
               </div>
-              <div class="num" style="font-weight:800;">${brl(c.valor)}</div>
-            </div>
-          `).join("")}
+            `).join("")}
         </div>
       `;
     }
@@ -874,19 +880,17 @@
             <span style="font-weight:700;">Meus cartões (editar nome e titular)</span>
             <button class="btn-mini" onclick="openCardConfigModal(null)">+ Novo cartão</button>
           </div>
-          ${configs.length === 0
-            ? `<div class="muted">Nenhum cartão cadastrado. Adicione os cartões de quem vai usar o app.</div>`
-            : `<div class="stack">${configs.map(cfg => `
-              <div class="card-item">
-                <div class="card-item-top">
-                  <div>
-                    <div style="font-weight:700;font-size:14px;">${escapeHtml(cfg.cartao)}</div>
-                    <div class="muted">Titular: ${escapeHtml(displayPerson(cfg.titular))}${cfg.diaVencimento ? " · Venc. dia " + cfg.diaVencimento : ""}${cfg.diaFechamento ? " · Fecha dia " + cfg.diaFechamento : ""}</div>
-                  </div>
-                  <button class="btn-mini" onclick="openCardConfigModal('${escapeJs(cfg.id)}')">Renomear</button>
+          <div class="stack">${configs.map(cfg => `
+            <div class="card-item">
+              <div class="card-item-top">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">${escapeHtml(cfg.cartao)}</div>
+                  <div class="muted">Titular: ${escapeHtml(displayPerson(cfg.titular))}${cfg.diaVencimento ? " · Venc. dia " + cfg.diaVencimento : ""}${cfg.diaFechamento ? " · Fecha dia " + cfg.diaFechamento : ""}</div>
                 </div>
+                <button class="btn-mini" onclick="openCardConfigModal('${escapeJs(cfg.id)}')">Editar</button>
               </div>
-            `).join("")}</div>`}
+            </div>
+          `).join("")}</div>
         </div>
 
         <div class="card stack">
@@ -1041,15 +1045,12 @@
       const ex = (state.cartoes || []).find(c => c.id === id);
       const configs = cardConfigsSorted();
       if (configs.length === 0) {
-        showToast("Cadastre um cartão em Ajustes primeiro.");
-        activeTab = "ajustes";
-        render();
-        openCardConfigModal(null);
-        return;
+        ensureCardConfig("Cartão 1", "Meu");
       }
+      const list = cardConfigsSorted();
       openModal(`
         <strong style="font-size:16px;">${ex ? "Editar gasto de cartão" : "Novo gasto de cartão"}</strong>
-        <select class="field-input" id="mCard">${configs.map(cfg => `<option value="${escapeHtml(cfg.cartao)}" ${ex?.cartao===cfg.cartao?"selected":""}>${escapeHtml(cfg.cartao)}</option>`).join("")}</select>
+        <select class="field-input" id="mCard">${list.map(cfg => `<option value="${escapeHtml(cfg.cartao)}" ${ex?.cartao===cfg.cartao?"selected":""}>${escapeHtml(cfg.cartao)}</option>`).join("")}</select>
         <input class="field-input" id="mDesc" placeholder="Descrição" value="${escapeHtml(ex?.descricao || "")}" />
         <select class="field-input" id="mRep">
           ${["Único","Parcelado","Mensal","Recorrente"].map(r => `<option value="${r}" ${ex?.repeticao===r?"selected":""}>${r}</option>`).join("")}
@@ -1152,7 +1153,7 @@
         state.aVista = data.aVista || [];
         state.entradas = data.entradas || [];
         state.statusMensal = data.statusMensal || [];
-        if (Array.isArray(data.cartoesConfig)) {
+        if (Array.isArray(data.cartoesConfig) && data.cartoesConfig.length) {
           state.cartoesConfig = data.cartoesConfig.map((c, i) => ({
             id: c.id || ("card_import_" + i),
             cartao: clean(c.cartao),
