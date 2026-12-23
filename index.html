@@ -3,1109 +3,3198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Controle Casa" />
-  <title>Controle Casa — Despesas & Cartões</title>
+  <meta name="theme-color" content="#047857" id="metaThemeColor" />
+  <title>Controle Casa</title>
   <style>
     :root {
-      --bg: #f4f6fa;
-      --card: #ffffff;
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --surface-muted: #eef2f0;
+      --surface-hover: #f8faf9;
       --text: #111827;
-      --muted: #6b7280;
-      --border: rgba(17, 24, 39, 0.10);
-      --accent: #059669;
-      --accent-soft: rgba(5, 150, 105, 0.12);
-      --hero-start: #059669;
-      --hero-end: #065f46;
-      --positive: #059669;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+
+      --brand: #047857;
+      --brand-light: #059669;
+      --brand-dark: #065f46;
+      --brand-soft: rgba(4, 120, 87, 0.11);
+      --brand-ring: rgba(4, 120, 87, 0.25);
+      --brand-contrast: #ffffff;
+
+      --success: #059669;
+      --success-bg: rgba(5, 150, 105, 0.12);
       --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.14);
       --danger: #dc2626;
-      --nav-bg: rgba(255, 255, 255, 0.94);
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --danger-bg: rgba(220, 38, 38, 0.12);
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --sidebar-w: 244px;
     }
 
-    [data-theme="dark"] {
-      --bg: #0b0f17;
-      --card: #151b26;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: rgba(255, 255, 255, 0.12);
-      --accent: #34d399;
-      --accent-soft: rgba(52, 211, 153, 0.16);
-      --hero-start: #065f46;
-      --hero-end: #0f172a;
-      --positive: #34d399;
+    html[data-theme="dark"] {
+      --bg: #0c1110;
+      --surface: #141c1a;
+      --surface-muted: #1c2623;
+      --surface-hover: #19221f;
+      --text: #f3f6f4;
+      --text-secondary: #c2cbc7;
+      --text-muted: #8b9993;
+      --border: #24312d;
+      --border-strong: #32433d;
+
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.15);
       --warning: #fbbf24;
-      --danger: #fb7185;
-      --nav-bg: rgba(17, 24, 39, 0.94);
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --warning-bg: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.15);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.62);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      padding: 0;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
     }
 
-    header {
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100dvh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      flex-direction: column;
+      z-index: 30;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 20px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand-light), var(--brand-dark));
+      color: var(--brand-contrast);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px var(--brand-ring);
+      flex-shrink: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .side-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+      text-align: left;
+    }
+
+    .side-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .side-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 650;
+    }
+
+    html[data-theme="dark"] .side-btn.active {
+      color: var(--brand-light);
+    }
+
+    .side-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-sync-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px;
+    }
+
+    /* Main Area */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      backdrop-filter: blur(14px);
-      background: var(--nav-bg);
-      border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
     }
 
-    .header-title {
-      font-size: 16px;
+    .topbar-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
       font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .topbar-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .unsync-dot {
-      width: 8px;
-      height: 8px;
+    .dirty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--warning);
-      display: none;
-    }
-    .unsync-dot.show { display: inline-block; }
-
-    .header-actions { display: flex; gap: 8px; }
-
-    button {
-      font: inherit;
-      color: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--warning-bg);
+      color: var(--warning);
       border: 0;
-      background: transparent;
       cursor: pointer;
     }
 
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-success { background: var(--success); }
+    .dot-warning { background: var(--warning); }
+    .dot-danger  { background: var(--danger); }
+    .dot-muted   { background: var(--text-muted); }
+
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      background: var(--card);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       display: grid;
       place-items: center;
-      font-size: 16px;
-      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
     }
 
-    main {
-      max-width: 680px;
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Container */
+    .content {
+      width: 100%;
+      max-width: 820px;
       margin: 0 auto;
-      padding: 12px 14px 24px;
+      padding: 18px 16px calc(116px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 18px;
     }
 
-    .month-bar {
+    /* Floating Bottom Navigation (Mobile/Tablet) */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 40;
+      padding: 0 16px;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      background: var(--card);
+      gap: 6px;
+      padding: 6px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px 8px;
-    }
-    .month-center {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .today-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 8px;
       border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 390px;
     }
 
-    .hero {
-      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
-      color: #fff;
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow);
+    .nav-btn {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+      min-height: 50px;
     }
-    .hero-label { font-size: 12px; opacity: 0.88; }
-    .hero-value { font-size: 34px; font-weight: 800; margin: 4px 0 12px; letter-spacing: -0.5px; }
-    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .hero-mini {
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.20);
+
+    .nav-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    html[data-theme="dark"] .nav-btn.active {
+      color: var(--brand-light);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 7px;
+      right: 26%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      border: 2px solid var(--surface);
+    }
+
+    .side-btn .nav-dot {
+      position: static;
+      margin-left: auto;
+      border: 0;
+    }
+
+    /* Toast Notifications (Top center, never covers content rows) */
+    .toast-host {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(460px, calc(100% - 28px));
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
       border-radius: 14px;
-      padding: 10px 12px;
+      background: #141c1a;
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: toastIn 0.2s ease-out;
     }
-    .hero-mini small { display: block; font-size: 11px; opacity: 0.88; }
-    .hero-mini strong { font-size: 15px; }
 
+    .toast.success { background: #065f46; border-color: #10b981; }
+    .toast.error   { background: #991b1b; border-color: #f87171; }
+    .toast.warning { background: #92400e; border-color: #fbbf24; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Cards & Surfaces */
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-padded {
+      padding: 18px;
     }
 
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 4px 2px 6px;
-      font-size: 15px;
-      font-weight: 700;
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
-    .row {
+    .section-head h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--brand);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    html[data-theme="dark"] .link-btn {
+      color: var(--brand-light);
+    }
+
+    .link-btn:hover {
+      background: var(--brand-soft);
+    }
+
+    /* Month Picker */
+    .month-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 9px;
+      box-shadow: var(--shadow-sm);
     }
-    .row:last-child { border-bottom: 0; padding-bottom: 0; }
-    .row:first-child { padding-top: 0; }
 
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
+    .month-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .month-label {
+      font-size: 15.5px;
       font-weight: 700;
-      font-size: 14px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      flex-shrink: 0;
+      letter-spacing: -0.015em;
+      text-transform: capitalize;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      border: 0;
     }
-    .pill.warn { background: rgba(217, 119, 6, 0.14); color: var(--warning); }
 
-    .filters-line {
+    .pill-brand {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    html[data-theme="dark"] .pill-brand {
+      color: var(--brand-light);
+    }
+
+    .pill-muted {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    .pill-success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .pill-warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .month-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .month-nav-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    /* Hero Summary Card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--brand-light) 0%, var(--brand) 52%, var(--brand-dark) 100%);
+      color: var(--brand-contrast);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 14px 32px var(--brand-ring);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -80px;
+      top: -90px;
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-caption {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.88;
+    }
+
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      color: inherit;
+    }
+
+    .hero-total {
+      font-size: clamp(32px, 6vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 4px 0 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .shimmer {
+      display: inline-block;
+      min-width: 190px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.16) 25%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0.16) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      color: transparent !important;
+      user-select: none;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .hero-stat-label {
+      font-size: 11.5px;
+      opacity: 0.86;
+      margin-bottom: 3px;
+    }
+
+    .hero-stat-val {
+      font-size: 20px;
+      font-weight: 750;
+      line-height: 1.2;
+    }
+
+    /* Owner Rows */
+    .list-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .filters-line::-webkit-scrollbar { display: none; }
-
-    .chip, select.chip-select {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .chip.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.14s, opacity 0.15s;
+      cursor: pointer;
     }
 
-    .search-input, .field-input, select.field-input {
-      width: 100%;
-      font: inherit;
-      font-size: 14px;
-      color: var(--text);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+    .list-row:last-child {
+      border-bottom: 0;
     }
 
-    .btn-primary {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .btn-secondary {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .btn-danger {
-      width: 100%;
-      color: var(--danger);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(220, 38, 38, 0.10);
-    }
-    .btn-mini {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 9px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .list-row:hover {
+      background: var(--surface-hover);
     }
 
-    .tab-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 25;
-      backdrop-filter: blur(14px);
-      background: var(--nav-bg);
-      border-top: 1px solid var(--border);
+    .list-row.is-zero {
+      opacity: 0.56;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      place-items: center;
+      font-size: 15px;
+      font-weight: 750;
+      flex-shrink: 0;
     }
-    .tab-btn {
+
+    .row-mid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .row-amount-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Cards Summary + Donut Layout */
+    .cards-summary-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .donut-box {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 4px 0;
-    }
-    .tab-btn.active { color: var(--accent); }
-    .tab-btn span:first-child { font-size: 18px; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.45);
-      display: none;
-      align-items: flex-end;
       justify-content: center;
+      padding: 20px 16px 6px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
+
+    .donut-svg-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .donut-center span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .donut-center strong {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .card-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+      min-height: 42px;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-contrast);
+      box-shadow: 0 4px 12px var(--brand-ring);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input, .select {
       width: 100%;
-      max-width: 680px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--card);
-      border-radius: 22px 22px 0 0;
-      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      min-height: 42px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--brand);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--brand-ring);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* Filter Bar (Cartões Tab) */
+    .filter-panel {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(78px + env(safe-area-inset-bottom));
-      transform: translateX(-50%) translateY(16px);
-      background: #111827;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 60;
-      white-space: nowrap;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .muted { color: var(--muted); font-size: 12px; }
-    .num { font-variant-numeric: tabular-nums; }
-    .pos { color: var(--positive); }
-    .neg { color: var(--danger); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stack { display: flex; flex-direction: column; gap: 8px; }
-    .card-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
-    .card-item-top {
+
+    .filter-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-muted);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .tx-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+
+    .tx-row:last-child {
+      border-bottom: 0;
+    }
+
+    .tx-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .tx-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tx-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    .tx-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .tx-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    .tx-amount {
+      text-align: right;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .tx-amount strong {
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    .tx-amount span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Settings & Personalization */
+    .settings-card-title {
+      margin: 0 0 4px;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .settings-desc {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .sync-status-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      margin-bottom: 12px;
+    }
+
+    .sync-status-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sync-status-left strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .sync-status-left span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s, color 0.14s, box-shadow 0.14s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .swatch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .swatch-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s, box-shadow 0.15s;
+      color: #ffffff;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--text);
+    }
+
+    .custom-color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      padding: 5px 11px 5px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .custom-color-chip input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .custom-color-chip input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .custom-color-chip input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 50%;
+    }
+
+    .owner-color-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .owner-color-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
     }
+
+    .owner-color-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .owner-color-info .avatar {
+      width: 30px;
+      height: 30px;
+      font-size: 12.5px;
+    }
+
+    .owner-color-info span {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .color-input-mini {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .color-input-mini::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-input-mini::-webkit-color-swatch {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+    }
+
+    /* Config Card Item */
+    .config-card-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .config-card-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .config-card-item strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .config-card-item span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.7; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preview-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .preview-box {
+      color: var(--brand-light);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text);
+      font-size: 15.5px;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-sheet {
+        border-radius: 22px;
+        padding: 22px;
+      }
+      .cards-summary-layout {
+        grid-template-columns: 220px 1fr;
+        align-items: center;
+        gap: 0;
+      }
+      .donut-box {
+        padding: 20px;
+        border-right: 1px solid var(--border);
+        height: 100%;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        display: flex;
+      }
+      .main-area {
+        margin-left: var(--sidebar-w);
+      }
+      .bottom-nav-wrap {
+        display: none;
+      }
+      .topbar {
+        padding: 16px 28px;
+      }
+      .content {
+        padding: 22px 28px 48px;
+      }
+      .toast-host {
+        top: 20px;
+        left: auto;
+        right: 24px;
+        transform: none;
+        width: 390px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .filter-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filter-row > *:last-child {
+        grid-column: span 2;
+      }
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-title">
-      <span id="headerLabel">Resumo</span>
-      <span class="unsync-dot" id="unsyncDot" title="Alterações pendentes de envio"></span>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-mark">
+        <div class="brand-icon" id="brandLogoIcon"></div>
+        <div class="brand-text">
+          <strong>Controle Casa</strong>
+          <span>Cartões &amp; acertos</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav"></nav>
+
+      <div class="side-footer">
+        <div class="side-sync-status" id="sideSyncStatus"></div>
+        <button class="btn btn-sm" id="sideDownloadBtn" type="button" style="width:100%;">
+          <span class="ico-dl"></span> Sincronizar agora
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title-wrap">
+          <h1 id="pageTitle">Resumo</h1>
+          <button class="dirty-pill hidden" id="headerDirtyPill" type="button" title="Ir para Ajustes e enviar">
+            <span class="dot dot-warning"></span> Não enviado
+          </button>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="quickThemeBtn" type="button" title="Alternar claro/escuro"></button>
+          <button class="icon-btn" id="refreshBtn" type="button" title="Baixar da planilha"></button>
+        </div>
+      </header>
+
+      <main class="content" id="viewRoot"></main>
     </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="btnPull" type="button" title="Baixar da planilha">↻</button>
-      <button class="icon-btn" id="btnAdd" type="button" title="Novo lançamento" style="display:none;">+</button>
-    </div>
-  </header>
-
-  <main id="app"></main>
-
-  <nav class="tab-bar">
-    <button class="tab-btn active" type="button" data-tab="resumo"><span>📊</span><span>Resumo</span></button>
-    <button class="tab-btn" type="button" data-tab="cartoes"><span>💳</span><span>Cartões</span></button>
-    <button class="tab-btn" type="button" data-tab="ajustes"><span>⚙️</span><span>Ajustes</span></button>
-  </nav>
-
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal-sheet" id="modalSheet"></div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- Mobile Floating Pill Navigation -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+
+  <!-- Toast Host -->
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <!-- Modal Host -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
 
   <script>
-    const STORAGE_KEY = "controle_casa_pwa_state_v7_planilha";
-    const OWNERS_CARD = ["Parceiro", "Conta da casa", "Sam", "Andrea", "Outros"];
-    const DEFAULT_CARDS = [
-      { id: "card_itau", cartao: "Cartão de crédito Itaú", titular: "Parceiro", diaFechamento: null, diaVencimento: null },
-      { id: "card_riachuelo", cartao: "Cartão Riachuelo", titular: "Parceiro", diaFechamento: null, diaVencimento: null },
-      { id: "card_cea", cartao: "Cartão C&A", titular: "Parceiro", diaFechamento: null, diaVencimento: null },
-      { id: "card_sam", cartao: "Cartão Sam", titular: "Sam", diaFechamento: null, diaVencimento: null },
-      { id: "card_andrea", cartao: "Cartão Andrea", titular: "Andrea", diaFechamento: null, diaVencimento: null },
-      { id: "card_credito2", cartao: "Cartão Crédito 2", titular: "Parceiro", diaFechamento: null, diaVencimento: null },
-      { id: "card_renner", cartao: "Cartão Renner", titular: "Parceiro", diaFechamento: null, diaVencimento: null },
-      { id: "card_casa", cartao: "Cartão Casa", titular: "Conta da casa", diaFechamento: null, diaVencimento: null }
-    ];
+    (() => {
+      "use strict";
 
-    const START_YEAR = 2026;
-    const START_MONTH = 11; // Novembro/2026 = 0; Janeiro/2027 = 2
+      const STORAGE_KEY = "controle_casa_state_v2";
+      const START_YEAR = 2026;
+      const START_MONTH = 11; // Novembro/2026 = índice 0 (índices negativos suportados)
 
-    let activeTab = "resumo";
-    let cardScope = 0;
-    let cardFilter = "Todos";
-    let ownerFilter = "Todos";
-    let cardSearch = "";
+      const MESES_FULL = [
+        "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+      ];
+      const MESES_SHORT = [
+        "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+        "Jul", "Ago", "Set", "Out", "Nov", "Dez"
+      ];
 
-    function clean(s) { return String(s || "").trim(); }
+      const ACCENT_PRESETS = [
+        { name: "Esmeralda", hex: "#047857" },
+        { name: "Safira",    hex: "#1d4ed8" },
+        { name: "Índigo",    hex: "#4338ca" },
+        { name: "Ameixa",    hex: "#7e22ce" },
+        { name: "Terracota", hex: "#c2410c" },
+        { name: "Framboesa", hex: "#be185d" },
+        { name: "Petróleo",  hex: "#0f766e" },
+        { name: "Grafite",   hex: "#334155" }
+      ];
 
-    function escapeHtml(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function defaultState() {
-      const now = new Date();
-      const idx = Math.max(0, (now.getFullYear() - START_YEAR) * 12 + ((now.getMonth() + 1) - START_MONTH));
-      return {
-        selectedMonth: idx,
-        partnerLabel: "Bruno",
-        webAppURL: "",
-        theme: "light",
-        hasUnsynced: false,
-        config: { ultimaSincronizacao: "" },
-        cartoes: [],
-        statusMensal: [],
-        cartoesConfig: DEFAULT_CARDS.map(c => ({ ...c }))
+      const DEFAULT_OWNER_COLORS = {
+        "Parceiro": "#2563eb",
+        "Conta da casa": "#059669",
+        "Sam": "#d97706",
+        "Andrea": "#db2777",
+        "Outros": "#64748b",
+        "Meu": "#7c3aed",
+        "Dividido": "#0891b2"
       };
-    }
 
-    function readStorage() {
-      try { return window.localStorage.getItem(STORAGE_KEY); } catch { return null; }
-    }
+      const CARD_SLICE_PALETTE = [
+        "#059669", "#2563eb", "#d97706", "#db2777",
+        "#7c3aed", "#0891b2", "#dc2626", "#475569",
+        "#65a30d", "#ea580c"
+      ];
 
-    function writeStorage(val) {
-      try { window.localStorage.setItem(STORAGE_KEY, val); } catch {}
-    }
+      /* Inline minimalist Lucide-style SVGs */
+      const ICONS = {
+        wallet: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
+        chart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>`,
+        card: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>`,
+        settings: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`,
+        refresh: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
+        chevLeft: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+        chevRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+        download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
+        upload: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`,
+        plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>`,
+        check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+        x: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>`,
+        sun: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+        moon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+        monitor: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`,
+        trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+        trendDown: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>`,
+        trendUp: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`
+      };
 
-    function loadState() {
-      const base = defaultState();
-      try {
-        const raw = readStorage();
-        if (!raw) return base;
-        const parsed = JSON.parse(raw);
-        const cardsCfg = Array.isArray(parsed.cartoesConfig) && parsed.cartoesConfig.length
-          ? parsed.cartoesConfig
-          : base.cartoesConfig;
+      const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      const PCT = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+      function currentRealMonthIndex() {
+        const now = new Date();
+        return (now.getFullYear() - START_YEAR) * 12 + (now.getMonth() + 1 - START_MONTH);
+      }
+
+      function ymFromIndex(idx) {
+        const total = START_YEAR * 12 + (START_MONTH - 1) + idx;
+        return { y: Math.floor(total / 12), m: ((total % 12) + 12) % 12 + 1 };
+      }
+
+      function indexFromYMString(ymStr) {
+        if (!ymStr) return currentRealMonthIndex();
+        const m = String(ymStr).match(/^(\d{4})-(\d{1,2})$/);
+        if (!m) return currentRealMonthIndex();
+        return (parseInt(m[1], 10) - START_YEAR) * 12 + (parseInt(m[2], 10) - START_MONTH);
+      }
+
+      function ymInputFromIndex(idx) {
+        const ym = ymFromIndex(idx);
+        return `${ym.y}-${String(ym.m).padStart(2, "0")}`;
+      }
+
+      function formatMonthLabel(idx, short = false) {
+        const ym = ymFromIndex(idx);
+        const list = short ? MESES_SHORT : MESES_FULL;
+        return `${list[ym.m - 1]}/${ym.y}`;
+      }
+
+      function formatMoney(v) {
+        return BRL.format(Number(v) || 0);
+      }
+
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
+      }
+
+      function relativeTime(iso) {
+        if (!iso) return "Nunca sincronizado";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "Desconhecido";
+        const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+        if (diffSec < 45) return "agora mesmo";
+        const min = Math.floor(diffSec / 60);
+        if (min < 60) return `há ${min} min`;
+        const h = Math.floor(min / 60);
+        if (h < 24) return `há ${h} h`;
+        const days = Math.floor(h / 24);
+        return `há ${days} d`;
+      }
+
+      function formatFullDateTime(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "—";
+        return d.toLocaleString("pt-BR");
+      }
+
+      /* Color Math Helpers */
+      function normalizeHex(hex, fallback = "#047857") {
+        const s = String(hex || "").trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+        if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+          return "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+        }
+        return fallback;
+      }
+
+      function hexToRgb(hex) {
+        const h = normalizeHex(hex).slice(1);
         return {
-          ...base,
-          ...parsed,
-          partnerLabel: clean(parsed.partnerLabel) || "Bruno",
-          config: { ...base.config, ...(parsed.config || {}) },
-          cartoes: Array.isArray(parsed.cartoes) ? parsed.cartoes : [],
-          statusMensal: Array.isArray(parsed.statusMensal) ? parsed.statusMensal : [],
-          cartoesConfig: cardsCfg
+          r: parseInt(h.slice(0, 2), 16),
+          g: parseInt(h.slice(2, 4), 16),
+          b: parseInt(h.slice(4, 6), 16)
         };
-      } catch {
+      }
+
+      function rgbToHex(r, g, b) {
+        const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+        return "#" + [clamp(r), clamp(g), clamp(b)]
+          .map((x) => x.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      function mixHex(hexA, hexB, ratio) {
+        const a = hexToRgb(hexA);
+        const b = hexToRgb(hexB);
+        return rgbToHex(
+          a.r + (b.r - a.r) * ratio,
+          a.g + (b.g - a.g) * ratio,
+          a.b + (b.b - a.b) * ratio
+        );
+      }
+
+      function relativeLuminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const lin = [r, g, b].map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+      }
+
+      function defaultState() {
+        return {
+          activeTab: "resumo",
+          selectedMonthIndex: currentRealMonthIndex(),
+          showZeroRows: false,
+          urlEditorOpen: false,
+          sheetUrl: "",
+          isDirty: false,
+          filters: {
+            search: "",
+            cartao: "todos",
+            responsavel: "todos",
+            tipo: "todos",
+            scope: "mes"
+          },
+          config: {
+            partnerName: "Bruno",
+            ultimaSincronizacao: null,
+            themeMode: "auto",
+            accentColor: "#047857",
+            ownerColors: { ...DEFAULT_OWNER_COLORS }
+          },
+          cartoes: [],
+          cartoesConfig: [],
+          responsaveisConfig: ["Bruno", "Sam", "Andrea", "Casa", "Outros"],
+          resumoPlanilha: null
+        };
+      }
+
+      /* Migrate saved /exec URL if upgrading from older version on same browser */
+      function sniffLegacySheetUrl() {
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k || k === STORAGE_KEY) continue;
+            const raw = localStorage.getItem(k) || "";
+            const match = raw.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/);
+            if (match) return match[0];
+          }
+        } catch (_) {}
+        return "";
+      }
+
+      function loadState() {
+        const base = defaultState();
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (saved && typeof saved === "object") {
+            base.sheetUrl = saved.sheetUrl || "";
+            base.isDirty = Boolean(saved.isDirty);
+            base.showZeroRows = Boolean(saved.showZeroRows);
+            base.selectedMonthIndex = Number.isFinite(saved.selectedMonthIndex)
+              ? saved.selectedMonthIndex
+              : currentRealMonthIndex();
+            base.cartoes = Array.isArray(saved.cartoes) ? saved.cartoes : [];
+            base.cartoesConfig = Array.isArray(saved.cartoesConfig) ? saved.cartoesConfig : [];
+            base.responsaveisConfig = Array.isArray(saved.responsaveisConfig) && saved.responsaveisConfig.length
+              ? saved.responsaveisConfig
+              : base.responsaveisConfig;
+            base.resumoPlanilha = saved.resumoPlanilha || null;
+            if (saved.config && typeof saved.config === "object") {
+              base.config = {
+                ...base.config,
+                ...saved.config,
+                ownerColors: {
+                  ...DEFAULT_OWNER_COLORS,
+                  ...(saved.config.ownerColors || {})
+                }
+              };
+            }
+          }
+        } catch (_) {}
+
+        if (!base.sheetUrl) {
+          const legacy = sniffLegacySheetUrl();
+          if (legacy) base.sheetUrl = legacy;
+        }
         return base;
       }
-    }
 
-    let state = loadState();
+      const state = loadState();
+      let isSyncing = false;
+      const osDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-    function saveState(markUnsynced = false) {
-      if (markUnsynced) state.hasUnsynced = true;
-      writeStorage(JSON.stringify(state));
-      syncChrome();
-    }
-
-    function partnerName() { return clean(state.partnerLabel) || "Bruno"; }
-    function displayPerson(key) {
-      if (key === "Parceiro") return partnerName();
-      if (key === "Conta da casa") return "Casa";
-      return key;
-    }
-    function brl(v) { return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
-
-    function monthTitle(idx) {
-      const total = START_YEAR * 12 + (START_MONTH - 1) + Math.max(0, Number(idx) || 0);
-      const y = Math.floor(total / 12);
-      const m = (total % 12) + 1;
-      const d = new Date(y, m - 1, 1);
-      const name = d.toLocaleDateString("pt-BR", { month: "long" });
-      return name.charAt(0).toUpperCase() + name.slice(1) + "/" + y;
-    }
-
-    function currentMonthIndex() {
-      const now = new Date();
-      return Math.max(0, (now.getFullYear() - START_YEAR) * 12 + ((now.getMonth() + 1) - START_MONTH));
-    }
-
-    function ensureCardConfig(name, titular = "Parceiro") {
-      const cleanName = clean(name);
-      if (!cleanName) return null;
-      const list = state.cartoesConfig || [];
-      let found = list.find(c => c.id === cleanName || c.cartao === cleanName);
-      if (!found) {
-        found = {
-          id: "card_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          cartao: cleanName,
-          diaFechamento: null,
-          diaVencimento: null,
-          titular: clean(titular) || "Parceiro"
-        };
-        list.push(found);
-        state.cartoesConfig = list;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            sheetUrl: state.sheetUrl,
+            isDirty: state.isDirty,
+            showZeroRows: state.showZeroRows,
+            selectedMonthIndex: state.selectedMonthIndex,
+            config: state.config,
+            cartoes: state.cartoes,
+            cartoesConfig: state.cartoesConfig,
+            responsaveisConfig: state.responsaveisConfig,
+            resumoPlanilha: state.resumoPlanilha
+          }));
+        } catch (_) {}
       }
-      return found;
-    }
 
-    function cardConfigById(id) { return (state.cartoesConfig || []).find(c => c.id === id) || null; }
-    function cardConfigsSorted() { return (state.cartoesConfig || []).slice().sort((a, b) => a.cartao.localeCompare(b.cartao, "pt-BR")); }
-
-    function installmentInfo(card, month) {
-      const count = Math.max(1, Number(card.parcelas) || 1);
-      const val = Number(card.valorTotalOuMensal) || 0;
-      const first = Number(card.primeiroMesIndex) || 0;
-      if (card.repeticao === "Mensal" || card.repeticao === "Recorrente") {
-        const active = month >= first;
-        return { active, label: active ? card.repeticao : "Futuro", monthly: active ? val : 0, remaining: null };
+      /* Theme & Accent Application */
+      function resolveDarkMode() {
+        if (state.config.themeMode === "dark") return true;
+        if (state.config.themeMode === "light") return false;
+        return osDarkQuery.matches;
       }
-      if (card.repeticao === "Único") {
-        const active = month === first;
-        return { active, label: active ? "Única" : (month < first ? "Futuro" : "Encerrado"), monthly: active ? val : 0, remaining: month < first ? val : 0 };
+
+      function applyTheme() {
+        const isDark = resolveDarkMode();
+        const root = document.documentElement;
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+
+        const brand = normalizeHex(state.config.accentColor, "#047857");
+        const { r, g, b } = hexToRgb(brand);
+        const brandLight = mixHex(brand, "#ffffff", isDark ? 0.34 : 0.16);
+        const brandDark = mixHex(brand, "#000000", 0.24);
+        const contrast = relativeLuminance(brand) > 0.56 ? "#0f172a" : "#ffffff";
+
+        root.style.setProperty("--brand", brand);
+        root.style.setProperty("--brand-light", brandLight);
+        root.style.setProperty("--brand-dark", brandDark);
+        root.style.setProperty("--brand-soft", `rgba(${r}, ${g}, ${b}, ${isDark ? 0.22 : 0.11})`);
+        root.style.setProperty("--brand-ring", `rgba(${r}, ${g}, ${b}, ${isDark ? 0.38 : 0.26})`);
+        root.style.setProperty("--brand-contrast", contrast);
+
+        const meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", isDark ? "#0c1110" : brand);
+
+        const themeBtn = document.getElementById("quickThemeBtn");
+        if (themeBtn) {
+          themeBtn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+          themeBtn.title = isDark ? "Mudar para modo claro" : "Mudar para modo escuro";
+        }
       }
-      const step = month - first + 1;
-      const active = step >= 1 && step <= count;
-      const piece = val / count;
-      const last = first + count - 1;
-      const remCount = month < first ? count : (month >= last ? 0 : last - month);
-      return { active, label: active ? `${step}/${count}` : (month < first ? "Futuro" : "Encerrado"), monthly: active ? piece : 0, remaining: remCount * piece };
-    }
 
-    function normType(t) {
-      const s = clean(t).toLowerCase();
-      if (s === "reembolso") return "recebido";
-      if (s === "fatura") return "pago";
-      return s;
-    }
-
-    function isDone(month, type, name) {
-      const nt = normType(type);
-      const found = (state.statusMensal || []).find(s => Number(s.mesIndex) === month && normType(s.tipo) === nt && s.nome === name);
-      return Boolean(found && found.concluido);
-    }
-
-    function toggleStatus(month, type, name) {
-      const nt = normType(type);
-      const list = state.statusMensal || [];
-      const idx = list.findIndex(s => Number(s.mesIndex) === month && normType(s.tipo) === nt && s.nome === name);
-      const next = idx >= 0 ? !list[idx].concluido : true;
-      const entry = { mesIndex: month, tipo: nt, nome: name, concluido: next, atualizadoEm: new Date().toISOString() };
-      if (idx >= 0) list[idx] = entry; else list.push(entry);
-      state.statusMensal = list;
-      saveState(true);
-      render();
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
-    }
-
-    function syncChrome() {
-      document.documentElement.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
-      document.getElementById("unsyncDot").classList.toggle("show", Boolean(state.hasUnsynced));
-      const titles = { resumo: "Resumo", cartoes: "Cartões", ajustes: "Ajustes" };
-      document.getElementById("headerLabel").textContent = titles[activeTab];
-      document.getElementById("btnAdd").style.display = (activeTab === "cartoes") ? "grid" : "none";
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
-    }
-
-    function monthBarHTML() {
-      const idx = state.selectedMonth;
-      const isCur = idx === currentMonthIndex();
-      return `
-        <div class="month-bar">
-          <button class="icon-btn" type="button" style="border:0;background:transparent;" data-action="month-prev" ${idx <= 0 ? "disabled" : ""}>‹</button>
-          <div class="month-center">
-            <span>${escapeHtml(monthTitle(idx))}</span>
-            ${isCur ? "" : `<button class="today-pill" type="button" data-action="month-today">Hoje</button>`}
-          </div>
-          <button class="icon-btn" type="button" style="border:0;background:transparent;" data-action="month-next">›</button>
-        </div>
-      `;
-    }
-
-    function renderResumo() {
-      const m = state.selectedMonth;
-      const activeItems = (state.cartoes || []).map(c => ({ c, info: installmentInfo(c, m) })).filter(x => x.info.active);
-      const totalMonth = activeItems.reduce((s, x) => s + x.info.monthly, 0);
-
-      // Total por responsável (exatamente como a aba Resumo da planilha)
-      const byOwnerMap = {};
-      OWNERS_CARD.forEach(o => { byOwnerMap[o] = 0; });
-      activeItems.forEach(({ c, info }) => {
-        const key = byOwnerMap[c.deQuemE] !== undefined ? c.deQuemE : "Outros";
-        byOwnerMap[key] += info.monthly;
-      });
-      const ownerRows = OWNERS_CARD.map(k => ({
-        key: k,
-        label: displayPerson(k),
-        total: byOwnerMap[k],
-        count: activeItems.filter(x => (byOwnerMap[x.c.deQuemE] !== undefined ? x.c.deQuemE : "Outros") === k).length
-      }));
-
-      // Total por cartão (exatamente como a aba Resumo da planilha)
-      const cardRows = cardConfigsSorted().map(cfg => {
-        const items = activeItems.filter(x => x.c.cartao === cfg.cartao);
-        const total = items.reduce((s, x) => s + x.info.monthly, 0);
-        return {
-          name: cfg.cartao,
-          owner: displayPerson(cfg.titular),
-          total,
-          count: items.length,
-          paid: isDone(m, "fatura", cfg.cartao)
-        };
+      osDarkQuery.addEventListener("change", () => {
+        if (state.config.themeMode === "auto") applyTheme();
       });
 
-      const activeCardsCount = cardRows.filter(x => x.total > 0.004).length;
+      /* Domain Helpers */
+      function normalizeOwnerKey(raw) {
+        const s = String(raw || "").trim().toLowerCase();
+        if (s === "bruno" || s === "parceiro" || s === (state.config.partnerName || "").toLowerCase()) {
+          return "Parceiro";
+        }
+        if (s === "casa" || s === "conta da casa") return "Conta da casa";
+        if (s === "sam") return "Sam";
+        if (s === "andrea") return "Andrea";
+        if (s === "meu" || s === "alexsandro") return "Meu";
+        if (s === "dividido") return "Dividido";
+        return "Outros";
+      }
 
-      return `
-        ${monthBarHTML()}
-        <div class="hero">
-          <div class="hero-label">Total de despesas em ${escapeHtml(monthTitle(m))}</div>
-          <div class="hero-value num">${brl(totalMonth)}</div>
-          <div class="hero-grid">
-            <div class="hero-mini"><small>Lançamentos ativos</small><strong class="num">${activeItems.length}</strong></div>
-            <div class="hero-mini"><small>Cartões com fatura</small><strong class="num">${activeCardsCount}</strong></div>
+      function ownerDisplayName(key) {
+        if (key === "Parceiro") return state.config.partnerName || "Bruno";
+        if (key === "Conta da casa") return "Casa";
+        return key;
+      }
+
+      function ownerColor(key) {
+        return normalizeHex(
+          state.config.ownerColors[key] || DEFAULT_OWNER_COLORS[key] || "#64748b",
+          "#64748b"
+        );
+      }
+
+      function avatarStyle(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const isDark = resolveDarkMode();
+        const bg = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.24 : 0.14})`;
+        const fg = isDark ? mixHex(hex, "#ffffff", 0.35) : mixHex(hex, "#000000", 0.12);
+        return `background:${bg};color:${fg};`;
+      }
+
+      function getEntryForMonth(item, targetIdx) {
+        const first = Number(item.primeiroMesIndex);
+        if (!Number.isFinite(first)) return null;
+        const tipo = item.repeticao || "Único";
+        const baseVal = Number(item.valorTotalOuMensal) || 0;
+        if (baseVal <= 0) return null;
+
+        if (tipo === "Único") {
+          if (targetIdx !== first) return null;
+          return { valor: baseVal, badge: "Único", parcelaAtual: 1, totalParcelas: 1 };
+        }
+        if (tipo === "Parcelado") {
+          const n = Math.max(1, parseInt(item.parcelas, 10) || 1);
+          if (targetIdx < first || targetIdx > first + n - 1) return null;
+          const cur = targetIdx - first + 1;
+          return { valor: baseVal / n, badge: `${cur}/${n}`, parcelaAtual: cur, totalParcelas: n };
+        }
+        if (tipo === "Recorrente") {
+          const hasLimit = item.parcelas !== null && item.parcelas !== undefined && item.parcelas !== "" && Number(item.parcelas) > 0;
+          const n = hasLimit ? parseInt(item.parcelas, 10) : null;
+          if (targetIdx < first || (n !== null && targetIdx > first + n - 1)) return null;
+          const cur = targetIdx - first + 1;
+          return {
+            valor: baseVal,
+            badge: n !== null ? `Rec. ${cur}/${n}` : "Recorrente",
+            parcelaAtual: cur,
+            totalParcelas: n
+          };
+        }
+        return null;
+      }
+
+      function computeMonthStats(idx) {
+        const byOwner = {};
+        const byCard = {};
+        const items = [];
+        let total = 0;
+
+        state.cartoes.forEach((item) => {
+          const entry = getEntryForMonth(item, idx);
+          if (!entry) return;
+          total += entry.valor;
+
+          const ownerKey = normalizeOwnerKey(item.deQuemE || item.responsavelPlanilha);
+          if (!byOwner[ownerKey]) byOwner[ownerKey] = { key: ownerKey, total: 0, count: 0 };
+          byOwner[ownerKey].total += entry.valor;
+          byOwner[ownerKey].count += 1;
+
+          const cardName = String(item.cartao || "Sem cartão").trim();
+          if (!byCard[cardName]) byCard[cardName] = { cartao: cardName, total: 0, count: 0 };
+          byCard[cardName].total += entry.valor;
+          byCard[cardName].count += 1;
+
+          items.push({ item, entry, ownerKey });
+        });
+
+        return { total, byOwner, byCard, items };
+      }
+
+      function isSheetMonthSelected() {
+        return Boolean(
+          state.resumoPlanilha &&
+          Number.isFinite(Number(state.resumoPlanilha.mesIndex)) &&
+          Number(state.resumoPlanilha.mesIndex) === state.selectedMonthIndex
+        );
+      }
+
+      function getCardPaidStatus(cardName) {
+        if (!isSheetMonthSelected() || !Array.isArray(state.resumoPlanilha.porCartao)) return null;
+        const hit = state.resumoPlanilha.porCartao.find(
+          (x) => String(x.cartao || "").trim().toLowerCase() === String(cardName || "").trim().toLowerCase()
+        );
+        return hit ? Boolean(hit.pago) : null;
+      }
+
+      function toggleCardPaidStatus(cardName) {
+        if (!isSheetMonthSelected() || !Array.isArray(state.resumoPlanilha.porCartao)) return;
+        const hit = state.resumoPlanilha.porCartao.find(
+          (x) => String(x.cartao || "").trim().toLowerCase() === String(cardName || "").trim().toLowerCase()
+        );
+        if (!hit) return;
+        hit.pago = !hit.pago;
+        state.isDirty = true;
+        saveState();
+        render();
+        showToast(`${cardName}: marcado como ${hit.pago ? "Pago" : "Pendente"} (envie para salvar).`, "info");
+      }
+
+      function getOwnerPaidStatus(ownerKey) {
+        if (!isSheetMonthSelected() || !Array.isArray(state.resumoPlanilha.porResponsavel)) return null;
+        const hit = state.resumoPlanilha.porResponsavel.find(
+          (x) => normalizeOwnerKey(x.responsavel) === ownerKey
+        );
+        return hit ? Boolean(hit.mePagaram) : null;
+      }
+
+      function toggleOwnerPaidStatus(ownerKey) {
+        if (!isSheetMonthSelected() || !Array.isArray(state.resumoPlanilha.porResponsavel)) return;
+        const hit = state.resumoPlanilha.porResponsavel.find(
+          (x) => normalizeOwnerKey(x.responsavel) === ownerKey
+        );
+        if (!hit) return;
+        hit.mePagaram = !hit.mePagaram;
+        state.isDirty = true;
+        saveState();
+        render();
+        showToast(`${ownerDisplayName(ownerKey)}: ${hit.mePagaram ? "Me pagaram" : "Pendente"} (envie para salvar).`, "info");
+      }
+
+      function getCardConfig(cardName) {
+        return state.cartoesConfig.find(
+          (c) => String(c.cartao || "").trim().toLowerCase() === String(cardName || "").trim().toLowerCase()
+        ) || null;
+      }
+
+      function cardColor(name, idx) {
+        const keys = state.cartoesConfig.map((c) => String(c.cartao || "").toLowerCase());
+        const pos = keys.indexOf(String(name || "").toLowerCase());
+        return CARD_SLICE_PALETTE[(pos >= 0 ? pos : idx) % CARD_SLICE_PALETTE.length];
+      }
+
+      function allOwnerKeysForUI(stats) {
+        const baseOrder = ["Parceiro", "Conta da casa", "Sam", "Andrea", "Outros"];
+        const extras = Object.keys(stats.byOwner).filter((k) => !baseOrder.includes(k));
+        return [...baseOrder, ...extras];
+      }
+
+      /* Toasts */
+      function showToast(message, type = "info", duration = 3600) {
+        const host = document.getElementById("toastHost");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        const dotClass = type === "success" ? "dot-success" : type === "error" ? "dot-danger" : type === "warning" ? "dot-warning" : "dot-muted";
+        el.innerHTML = `<span class="dot ${dotClass}"></span><span>${esc(message)}</span>`;
+        host.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = "opacity 0.2s, transform 0.2s";
+          el.style.opacity = "0";
+          el.style.transform = "translateY(-6px)";
+          setTimeout(() => el.remove(), 220);
+        }, duration);
+      }
+
+      /* Network Sync */
+      async function syncDownload() {
+        const url = (state.sheetUrl || "").trim();
+        if (!url) {
+          state.activeTab = "ajustes";
+          state.urlEditorOpen = true;
+          render();
+          showToast("Configure primeiro o link /exec do Google Sheets.", "warning");
+          return;
+        }
+        isSyncing = true;
+        renderChrome();
+        if (state.activeTab === "resumo") renderResumo();
+
+        try {
+          const sep = url.includes("?") ? "&" : "?";
+          const res = await fetch(`${url}${sep}t=${Date.now()}`, {
+            method: "GET",
+            redirect: "follow",
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data || data.ok === false) {
+            throw new Error((data && data.error) || "Resposta inválida do Apps Script.");
+          }
+
+          state.cartoes = Array.isArray(data.cartoes) ? data.cartoes : [];
+          state.cartoesConfig = Array.isArray(data.cartoesConfig) ? data.cartoesConfig : [];
+          if (Array.isArray(data.responsaveisConfig) && data.responsaveisConfig.length) {
+            state.responsaveisConfig = data.responsaveisConfig;
+          }
+          state.resumoPlanilha = data.resumoPlanilha || null;
+          state.config.ultimaSincronizacao = (data.config && data.config.ultimaSincronizacao) || new Date().toISOString();
+          state.isDirty = false;
+          saveState();
+          showToast(`Sincronizado! ${state.cartoes.length} lançamentos carregados.`, "success");
+        } catch (err) {
+          showToast(`Erro ao baixar: ${err.message}`, "error", 5000);
+        } finally {
+          isSyncing = false;
+          render();
+        }
+      }
+
+      async function syncUpload() {
+        const url = (state.sheetUrl || "").trim();
+        if (!url) {
+          state.urlEditorOpen = true;
+          render();
+          showToast("Configure primeiro o link /exec do Google Sheets.", "warning");
+          return;
+        }
+        if (state.cartoes.length === 0) {
+          showToast("Lista vazia: baixe os dados da planilha antes de enviar.", "warning", 4500);
+          return;
+        }
+
+        isSyncing = true;
+        render();
+
+        try {
+          const payload = {
+            cartoes: state.cartoes,
+            cartoesConfig: state.cartoesConfig,
+            resumoPlanilha: state.resumoPlanilha
+          };
+          const res = await fetch(url, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data || data.ok === false) {
+            throw new Error((data && data.error) || "Falha ao gravar na planilha.");
+          }
+          if (data.warning) {
+            showToast(data.warning, "warning", 5000);
+          } else {
+            state.config.ultimaSincronizacao = data.ultimaSincronizacao || new Date().toISOString();
+            state.isDirty = false;
+            saveState();
+            showToast(`Enviado com sucesso! ${data.linhasGravadas ?? state.cartoes.length} linhas atualizadas.`, "success");
+          }
+        } catch (err) {
+          showToast(`Erro ao enviar: ${err.message}`, "error", 5200);
+        } finally {
+          isSyncing = false;
+          render();
+        }
+      }
+
+      /* Navigation Chrome */
+      function renderChrome() {
+        document.getElementById("brandLogoIcon").innerHTML = ICONS.wallet;
+        const refreshBtn = document.getElementById("refreshBtn");
+        refreshBtn.innerHTML = ICONS.refresh;
+        refreshBtn.classList.toggle("spinning", isSyncing);
+
+        const titles = { resumo: "Resumo", cartoes: "Cartões", ajustes: "Ajustes" };
+        document.getElementById("pageTitle").textContent = titles[state.activeTab] || "Controle Casa";
+
+        const dirtyPill = document.getElementById("headerDirtyPill");
+        dirtyPill.classList.toggle("hidden", !state.isDirty);
+
+        const navItems = [
+          { id: "resumo", label: "Resumo", icon: ICONS.chart },
+          { id: "cartoes", label: "Cartões", icon: ICONS.card },
+          { id: "ajustes", label: "Ajustes", icon: ICONS.settings, badge: state.isDirty }
+        ];
+
+        const sideNav = document.getElementById("sideNav");
+        sideNav.innerHTML = navItems.map((n) => `
+          <button class="side-btn ${state.activeTab === n.id ? "active" : ""}" data-tab="${n.id}" type="button">
+            ${n.icon}
+            <span>${n.label}</span>
+            ${n.badge ? `<span class="nav-dot"></span>` : ""}
+          </button>
+        `).join("");
+
+        const bottomNav = document.getElementById("bottomNav");
+        bottomNav.innerHTML = navItems.map((n) => `
+          <button class="nav-btn ${state.activeTab === n.id ? "active" : ""}" data-tab="${n.id}" type="button">
+            ${n.icon}
+            <span>${n.label}</span>
+            ${n.badge ? `<span class="nav-dot"></span>` : ""}
+          </button>
+        `).join("");
+
+        const syncDot = !state.sheetUrl
+          ? "dot-muted"
+          : state.isDirty
+          ? "dot-warning"
+          : "dot-success";
+        const syncText = !state.sheetUrl
+          ? "Planilha não configurada"
+          : state.isDirty
+          ? "Alterações pendentes"
+          : `Conectado · ${relativeTime(state.config.ultimaSincronizacao)}`;
+
+        document.getElementById("sideSyncStatus").innerHTML = `<span class="dot ${syncDot}"></span><span>${esc(syncText)}</span>`;
+        const sideDl = document.getElementById("sideDownloadBtn");
+        sideDl.innerHTML = `${ICONS.download} <span>${isSyncing ? "Sincronizando..." : "Baixar dados"}</span>`;
+        sideDl.disabled = isSyncing;
+
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.onclick = () => {
+            state.activeTab = btn.dataset.tab;
+            render();
+            window.scrollTo({ top: 0, behavior: "instant" });
+          };
+        });
+      }
+
+      /* Donut SVG Chart Builder */
+      function buildDonutSvg(segments, total) {
+        const size = 176;
+        const r = 68;
+        const stroke = 20;
+        const cx = size / 2;
+        const cy = size / 2;
+        const circ = 2 * Math.PI * r;
+
+        if (!segments.length || total <= 0) {
+          return `
+            <div class="donut-svg-wrap">
+              <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-muted)" stroke-width="${stroke}"></circle>
+              </svg>
+              <div class="donut-center">
+                <span>Total no mês</span>
+                <strong class="tabular">${formatMoney(0)}</strong>
+              </div>
+            </div>
+          `;
+        }
+
+        let offset = 0;
+        const gap = segments.length > 1 ? 2.5 : 0;
+        const circles = segments.map((seg) => {
+          const frac = seg.total / total;
+          const dash = Math.max(2, frac * circ - gap);
+          const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" stroke-linecap="butt" transform="rotate(-90 ${cx} ${cy})"><title>${esc(seg.cartao)}: ${formatMoney(seg.total)}</title></circle>`;
+          offset += frac * circ;
+          return el;
+        }).join("");
+
+        return `
+          <div class="donut-svg-wrap">
+            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-muted)" stroke-width="${stroke}"></circle>
+              ${circles}
+            </svg>
+            <div class="donut-center">
+              <span>${segments.length} ${segments.length === 1 ? "cartão" : "cartões"}</span>
+              <strong class="tabular">${formatMoney(total)}</strong>
+            </div>
           </div>
-        </div>
+        `;
+      }
 
-        <div class="section-head"><span>Resumo por responsável</span></div>
-        <div class="card">
-          ${ownerRows.map(r => `
-            <div class="row" data-action="owner-detail" data-owner="${escapeHtml(r.key)}">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <div class="avatar">${escapeHtml(r.label.slice(0, 1).toUpperCase())}</div>
+      /* Tab 1: Resumo */
+      function renderResumo() {
+        const root = document.getElementById("viewRoot");
+        const idx = state.selectedMonthIndex;
+        const realIdx = currentRealMonthIndex();
+        const stats = computeMonthStats(idx);
+        const prevStats = computeMonthStats(idx - 1);
+
+        const isCurrentMonth = idx === realIdx;
+        const isSheetMonth = isSheetMonthSelected();
+
+        let deltaHtml = "";
+        if (prevStats.total > 0) {
+          const diffPct = ((stats.total - prevStats.total) / prevStats.total) * 100;
+          const absPct = Math.abs(diffPct);
+          if (absPct < 0.05) {
+            deltaHtml = `<span class="delta-pill">Estável vs. ${formatMonthLabel(idx - 1, true)}</span>`;
+          } else {
+            const down = diffPct < 0;
+            deltaHtml = `<span class="delta-pill">${down ? ICONS.trendDown : ICONS.trendUp} ${PCT.format(absPct)}% vs. ${formatMonthLabel(idx - 1, true)}</span>`;
+          }
+        }
+
+        const ownerKeys = allOwnerKeysForUI(stats);
+        const ownerRowsAll = ownerKeys.map((key) => {
+          const data = stats.byOwner[key] || { key, total: 0, count: 0 };
+          return {
+            key,
+            name: ownerDisplayName(key),
+            total: data.total,
+            count: data.count,
+            color: ownerColor(key),
+            paid: getOwnerPaidStatus(key)
+          };
+        });
+
+        const zeroOwnerCount = ownerRowsAll.filter((r) => r.total <= 0.004 && r.count === 0).length;
+        const visibleOwners = state.showZeroRows
+          ? ownerRowsAll
+          : ownerRowsAll.filter((r) => r.total > 0.004 || r.count > 0 || zeroOwnerCount === ownerRowsAll.length);
+
+        const cardKeys = new Set([
+          ...Object.keys(stats.byCard),
+          ...state.cartoesConfig.map((c) => c.cartao)
+        ]);
+        const cardRowsAll = Array.from(cardKeys).map((cartao, i) => {
+          const entry = stats.byCard[cartao] || { cartao, total: 0, count: 0 };
+          const cfg = getCardConfig(cartao);
+          return {
+            cartao,
+            titular: cfg ? cfg.titular : "",
+            total: entry.total,
+            count: entry.count,
+            color: cardColor(cartao, i),
+            paid: getCardPaidStatus(cartao)
+          };
+        }).sort((a, b) => b.total - a.total || a.cartao.localeCompare(b.cartao, "pt-BR"));
+
+        const activeCards = cardRowsAll.filter((c) => c.total > 0.004);
+        const visibleCards = state.showZeroRows
+          ? cardRowsAll
+          : (activeCards.length ? activeCards : cardRowsAll);
+        const zeroCardCount = cardRowsAll.length - activeCards.length;
+
+        const emptyBanner = state.cartoes.length === 0 ? `
+          <div class="card empty-state">
+            <strong>Nenhum lançamento carregado ainda</strong>
+            <p>${state.sheetUrl
+              ? "Toque em baixar para importar os lançamentos diretamente da sua planilha."
+              : "Configure o link /exec do Google Sheets em Ajustes ou adicione um lançamento manual."}</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              ${state.sheetUrl
+                ? `<button class="btn btn-primary" id="emptyDownloadBtn" type="button">${ICONS.download} Baixar da planilha</button>`
+                : `<button class="btn btn-primary" id="emptyGoSettingsBtn" type="button">${ICONS.settings} Configurar planilha</button>`}
+              <button class="btn" id="emptyNewEntryBtn" type="button">${ICONS.plus} Novo lançamento</button>
+            </div>
+          </div>
+        ` : "";
+
+        root.innerHTML = `
+          <div class="month-bar">
+            <button class="month-nav-btn" id="prevMonthBtn" type="button" title="Mês anterior">${ICONS.chevLeft}</button>
+            <div class="month-center">
+              <span class="month-label">${formatMonthLabel(idx)}</span>
+              ${isCurrentMonth ? `<span class="pill pill-brand">Mês atual</span>` : ""}
+              ${isSheetMonth ? `<span class="pill pill-muted">Planilha</span>` : ""}
+              ${!isCurrentMonth ? `<button class="pill pill-brand pill-btn" id="goTodayBtn" type="button">Ir para atual</button>` : ""}
+            </div>
+            <button class="month-nav-btn" id="nextMonthBtn" type="button" title="Próximo mês">${ICONS.chevRight}</button>
+          </div>
+
+          <section class="hero-card">
+            <div class="hero-top">
+              <span class="hero-caption">Total de despesas em ${formatMonthLabel(idx)}</span>
+              ${isSyncing ? "" : deltaHtml}
+            </div>
+            <div class="hero-total tabular ${isSyncing ? "shimmer" : ""}">${formatMoney(stats.total)}</div>
+            <div class="hero-grid">
+              <div class="hero-stat">
+                <div class="hero-stat-label">Lançamentos ativos</div>
+                <div class="hero-stat-val tabular">${stats.items.length}</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">Cartões com fatura</div>
+                <div class="hero-stat-val tabular">${activeCards.length}</div>
+              </div>
+            </div>
+          </section>
+
+          ${emptyBanner}
+
+          <section>
+            <div class="section-head">
+              <h2>Resumo por responsável</h2>
+              ${(zeroOwnerCount > 0 || zeroCardCount > 0) ? `
+                <button class="link-btn" id="toggleZeroBtn" type="button">
+                  ${state.showZeroRows ? "Ocultar zerados" : `Mostrar zerados (${zeroOwnerCount})`}
+                </button>
+              ` : ""}
+            </div>
+            <div class="card">
+              ${visibleOwners.map((r) => {
+                const pct = stats.total > 0 ? (r.total / stats.total) * 100 : 0;
+                const initial = (r.name || "?").trim().charAt(0).toUpperCase();
+                const statusBadge = r.paid !== null && r.total > 0.004
+                  ? `<button type="button" class="pill pill-btn ${r.paid ? "pill-success" : "pill-warning"}" data-toggle-owner="${esc(r.key)}" title="Alternar status Me pagaram">${r.paid ? "Me pagaram" : "Pendente"}</button>`
+                  : "";
+                return `
+                  <div class="list-row ${r.total <= 0.004 ? "is-zero" : ""}" data-filter-owner="${esc(r.key)}">
+                    <div class="avatar" style="${avatarStyle(r.color)}">${esc(initial)}</div>
+                    <div class="row-mid">
+                      <div class="row-title-line">
+                        <span class="row-title">${esc(r.name)}</span>
+                        ${statusBadge}
+                      </div>
+                      <div class="row-sub tabular">
+                        <span>${r.count} ${r.count === 1 ? "lançamento" : "lançamentos"}</span>
+                        ${stats.total > 0 && r.total > 0.004 ? `<span>· ${PCT.format(pct)}%</span>` : ""}
+                      </div>
+                      <div class="progress-track">
+                        <div class="progress-fill" style="width:${Math.min(100, pct).toFixed(1)}%;background:${r.color};"></div>
+                      </div>
+                    </div>
+                    <div class="row-right">
+                      <div class="row-amount-line tabular">
+                        <span>${formatMoney(r.total)}</span>
+                        <span class="chevron">${ICONS.chevRight}</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <h2>Resumo por cartão</h2>
+              <button class="link-btn" id="seeAllCardsBtn" type="button">Ver lançamentos</button>
+            </div>
+            <div class="card">
+              <div class="cards-summary-layout">
+                <div class="donut-box">
+                  ${buildDonutSvg(activeCards, stats.total)}
+                </div>
                 <div>
-                  <div style="font-weight:700;font-size:14px;">${escapeHtml(r.label)}</div>
-                  <div class="muted">${r.count} ${r.count === 1 ? "lançamento" : "lançamentos"}</div>
+                  ${visibleCards.map((c) => {
+                    const pct = stats.total > 0 ? (c.total / stats.total) * 100 : 0;
+                    const statusBadge = c.paid !== null && c.total > 0.004
+                      ? `<button type="button" class="pill pill-btn ${c.paid ? "pill-success" : "pill-warning"}" data-toggle-card="${esc(c.cartao)}" title="Alternar status Pago">${c.paid ? "Pago" : "Pendente"}</button>`
+                      : "";
+                    return `
+                      <div class="list-row ${c.total <= 0.004 ? "is-zero" : ""}" data-filter-card="${esc(c.cartao)}">
+                        <span class="card-dot" style="background:${c.color};"></span>
+                        <div class="row-mid">
+                          <div class="row-title-line">
+                            <span class="row-title">${esc(c.cartao)}</span>
+                            ${statusBadge}
+                          </div>
+                          <div class="row-sub tabular">
+                            <span>${c.count} ${c.count === 1 ? "lançamento" : "lançamentos"}</span>
+                            ${stats.total > 0 && c.total > 0.004 ? `<span>· ${PCT.format(pct)}%</span>` : ""}
+                            ${c.titular ? `<span>· ${esc(c.titular === "Parceiro" ? ownerDisplayName("Parceiro") : c.titular)}</span>` : ""}
+                          </div>
+                        </div>
+                        <div class="row-right">
+                          <div class="row-amount-line tabular">
+                            <span>${formatMoney(c.total)}</span>
+                            <span class="chevron">${ICONS.chevRight}</span>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
                 </div>
               </div>
-              <div class="num" style="font-weight:800;">${brl(r.total)} ›</div>
             </div>
-          `).join("")}
-        </div>
+          </section>
+        `;
 
-        <div class="section-head"><span>Resumo por cartão</span></div>
-        <div class="card">
-          ${cardRows.length === 0 ? `<div class="muted">Nenhum cartão cadastrado. Use <strong>↻ Baixar</strong> em Ajustes.</div>` : cardRows.map(inv => `
-            <div class="row" data-action="toggle-invoice" data-invoice="${escapeHtml(inv.name)}">
-              <div>
-                <div style="font-weight:700;font-size:14px;">${escapeHtml(inv.name)}</div>
-                <div class="muted">Titular: ${escapeHtml(inv.owner)} · ${inv.count} ${inv.count === 1 ? "item" : "itens"}</div>
-              </div>
-              <div style="text-align:right;">
-                <div class="num" style="font-weight:800;font-size:14px;">${brl(inv.total)}</div>
-                ${inv.total > 0.004 ? `<span class="pill ${inv.paid ? "" : "warn"}">${inv.paid ? "✓ Paga" : "Pendente"}</span>` : `<span class="muted">R$ 0,00</span>`}
-              </div>
+        document.getElementById("prevMonthBtn").onclick = () => {
+          state.selectedMonthIndex -= 1;
+          saveState();
+          renderResumo();
+        };
+        document.getElementById("nextMonthBtn").onclick = () => {
+          state.selectedMonthIndex += 1;
+          saveState();
+          renderResumo();
+        };
+        const goTodayBtn = document.getElementById("goTodayBtn");
+        if (goTodayBtn) {
+          goTodayBtn.onclick = () => {
+            state.selectedMonthIndex = realIdx;
+            saveState();
+            renderResumo();
+          };
+        }
+        const toggleZeroBtn = document.getElementById("toggleZeroBtn");
+        if (toggleZeroBtn) {
+          toggleZeroBtn.onclick = () => {
+            state.showZeroRows = !state.showZeroRows;
+            saveState();
+            renderResumo();
+          };
+        }
+        document.getElementById("seeAllCardsBtn").onclick = () => {
+          state.filters.cartao = "todos";
+          state.filters.responsavel = "todos";
+          state.filters.scope = "mes";
+          state.activeTab = "cartoes";
+          render();
+        };
+
+        const emptyDl = document.getElementById("emptyDownloadBtn");
+        if (emptyDl) emptyDl.onclick = syncDownload;
+        const emptySet = document.getElementById("emptyGoSettingsBtn");
+        if (emptySet) emptySet.onclick = () => { state.activeTab = "ajustes"; state.urlEditorOpen = true; render(); };
+        const emptyNew = document.getElementById("emptyNewEntryBtn");
+        if (emptyNew) emptyNew.onclick = () => openTransactionModal(null);
+
+        root.querySelectorAll("[data-toggle-owner]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            toggleOwnerPaidStatus(btn.dataset.toggleOwner);
+          };
+        });
+        root.querySelectorAll("[data-toggle-card]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            toggleCardPaidStatus(btn.dataset.toggleCard);
+          };
+        });
+        root.querySelectorAll("[data-filter-owner]").forEach((row) => {
+          row.onclick = () => {
+            state.filters.responsavel = row.dataset.filterOwner;
+            state.filters.cartao = "todos";
+            state.filters.scope = "mes";
+            state.activeTab = "cartoes";
+            render();
+            window.scrollTo({ top: 0, behavior: "instant" });
+          };
+        });
+        root.querySelectorAll("[data-filter-card]").forEach((row) => {
+          row.onclick = () => {
+            state.filters.cartao = row.dataset.filterCard;
+            state.filters.responsavel = "todos";
+            state.filters.scope = "mes";
+            state.activeTab = "cartoes";
+            render();
+            window.scrollTo({ top: 0, behavior: "instant" });
+          };
+        });
+      }
+
+      /* Tab 2: Cartões */
+      function renderCartoes() {
+        const root = document.getElementById("viewRoot");
+        const idx = state.selectedMonthIndex;
+        const f = state.filters;
+
+        const allCardNames = Array.from(new Set([
+          ...state.cartoesConfig.map((c) => c.cartao),
+          ...state.cartoes.map((c) => c.cartao)
+        ].filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+        const ownerOpts = ["Parceiro", "Conta da casa", "Sam", "Andrea", "Outros", "Meu", "Dividido"]
+          .filter((k, i) => i < 5 || state.cartoes.some((it) => normalizeOwnerKey(it.deQuemE || it.responsavelPlanilha) === k));
+
+        const searchLower = f.search.trim().toLowerCase();
+        const rows = [];
+        let sumFiltered = 0;
+
+        state.cartoes.forEach((item) => {
+          const ownerKey = normalizeOwnerKey(item.deQuemE || item.responsavelPlanilha);
+          if (f.cartao !== "todos" && item.cartao !== f.cartao) return;
+          if (f.responsavel !== "todos" && ownerKey !== f.responsavel) return;
+          if (f.tipo !== "todos" && (item.repeticao || "Único") !== f.tipo) return;
+          if (searchLower) {
+            const hay = `${item.descricao} ${item.cartao} ${ownerDisplayName(ownerKey)}`.toLowerCase();
+            if (!hay.includes(searchLower)) return;
+          }
+
+          if (f.scope === "mes") {
+            const entry = getEntryForMonth(item, idx);
+            if (!entry) return;
+            sumFiltered += entry.valor;
+            rows.push({ item, entry, ownerKey });
+          } else {
+            const n = item.repeticao === "Parcelado" ? Math.max(1, parseInt(item.parcelas, 10) || 1) : 1;
+            const valMes = item.repeticao === "Parcelado" ? (Number(item.valorTotalOuMensal) || 0) / n : (Number(item.valorTotalOuMensal) || 0);
+            sumFiltered += Number(item.valorTotalOuMensal) || 0;
+            rows.push({
+              item,
+              entry: {
+                valor: valMes,
+                badge: item.repeticao === "Parcelado" ? `${n}x` : (item.repeticao || "Único")
+              },
+              ownerKey
+            });
+          }
+        });
+
+        rows.sort((a, b) => b.entry.valor - a.entry.valor);
+        const hasFilters = f.search || f.cartao !== "todos" || f.responsavel !== "todos" || f.tipo !== "todos";
+
+        root.innerHTML = `
+          <div class="month-bar">
+            <button class="month-nav-btn" id="prevMonthBtn" type="button">${ICONS.chevLeft}</button>
+            <div class="month-center">
+              <span class="month-label">${f.scope === "mes" ? formatMonthLabel(idx) : "Todos os meses"}</span>
+              <button class="pill pill-btn ${f.scope === "mes" ? "pill-brand" : "pill-muted"}" id="toggleScopeBtn" type="button">
+                ${f.scope === "mes" ? "Filtrado pelo mês" : "Mostrando tudo"}
+              </button>
             </div>
-          `).join("")}
-        </div>
-      `;
-    }
+            <button class="month-nav-btn" id="nextMonthBtn" type="button">${ICONS.chevRight}</button>
+          </div>
 
-    function renderCartoes() {
-      const m = state.selectedMonth;
-      const q = clean(cardSearch).toLowerCase();
-      const configs = cardConfigsSorted();
-      if (cardFilter !== "Todos" && !configs.some(c => c.cartao === cardFilter)) cardFilter = "Todos";
+          <div class="card card-padded filter-panel">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input class="input" id="searchInput" type="search" placeholder="Buscar descrição, cartão ou pessoa..." value="${esc(f.search)}" style="flex:1;min-width:190px;" />
+              <button class="btn btn-primary" id="newTxBtn" type="button">${ICONS.plus} Novo</button>
+            </div>
+            <div class="filter-row">
+              <select class="select" id="filterCardSel">
+                <option value="todos">Todos os cartões</option>
+                ${allCardNames.map((n) => `<option value="${esc(n)}" ${f.cartao === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
+              </select>
+              <select class="select" id="filterOwnerSel">
+                <option value="todos">Todos os responsáveis</option>
+                ${ownerOpts.map((k) => `<option value="${esc(k)}" ${f.responsavel === k ? "selected" : ""}>${esc(ownerDisplayName(k))}</option>`).join("")}
+              </select>
+              <select class="select" id="filterTypeSel">
+                <option value="todos">Todos os tipos</option>
+                <option value="Único" ${f.tipo === "Único" ? "selected" : ""}>Único</option>
+                <option value="Parcelado" ${f.tipo === "Parcelado" ? "selected" : ""}>Parcelado</option>
+                <option value="Recorrente" ${f.tipo === "Recorrente" ? "selected" : ""}>Recorrente</option>
+              </select>
+            </div>
+            <div class="filter-summary tabular">
+              <span><strong>${rows.length}</strong> ${rows.length === 1 ? "lançamento" : "lançamentos"} · ${f.scope === "mes" ? "No mês:" : "Valor total/mensal:"} <strong>${formatMoney(sumFiltered)}</strong></span>
+              ${hasFilters ? `<button class="link-btn" id="clearFiltersBtn" type="button">Limpar filtros</button>` : ""}
+            </div>
+          </div>
 
-      const filtered = (state.cartoes || []).filter(c => {
-        const info = installmentInfo(c, m);
-        const okScope = cardScope === 0 ? info.active : (cardScope === 1 ? (c.primeiroMesIndex > m || (info.remaining || 0) > 0.004) : true);
-        if (!okScope) return false;
-        if (cardFilter !== "Todos" && c.cartao !== cardFilter) return false;
-        if (ownerFilter !== "Todos" && c.deQuemE !== ownerFilter) return false;
-        if (q && !(`${c.descricao} ${c.cartao} ${displayPerson(c.deQuemE)}`.toLowerCase().includes(q))) return false;
-        return true;
-      });
-
-      const scopeLabels = ["Mês atual", "Futuros", "Todos"];
-
-      return `
-        ${monthBarHTML()}
-        <input class="search-input" id="cardSearchInput" placeholder="Buscar compra..." value="${escapeHtml(cardSearch)}" />
-        <div class="filters-line">
-          <select class="chip-select" id="cardScopeSelect">
-            ${scopeLabels.map((l, i) => `<option value="${i}" ${cardScope===i?"selected":""}>${l}</option>`).join("")}
-          </select>
-          <select class="chip-select" id="cardFilterSelect">
-            <option value="Todos" ${cardFilter==="Todos"?"selected":""}>Todos cartões</option>
-            ${configs.map(cfg => `<option value="${escapeHtml(cfg.cartao)}" ${cardFilter===cfg.cartao?"selected":""}>${escapeHtml(cfg.cartao)}</option>`).join("")}
-          </select>
-          ${OWNERS_CARD.map(o => `<button class="chip ${ownerFilter===o?"active":""}" type="button" data-action="owner-filter" data-owner="${escapeHtml(o)}">${escapeHtml(displayPerson(o))}</button>`).join("")}
-          ${(cardFilter!=="Todos"||ownerFilter!=="Todos"||q||cardScope!==0) ? `<button class="chip" type="button" style="color:var(--danger)" data-action="reset-card-filters">×</button>` : ""}
-        </div>
-
-        <div class="card">
-          ${filtered.length === 0
-            ? `<div class="muted stack"><span>Nenhum lançamento neste mês.</span><button class="btn-primary" type="button" data-action="add-card">+ Novo gasto de cartão</button></div>`
-            : filtered.map(c => {
-              const info = installmentInfo(c, m);
-              const amt = info.active ? info.monthly : Number(c.valorTotalOuMensal) || 0;
+          <div class="card">
+            ${rows.length === 0 ? `
+              <div class="empty-state">
+                <strong>Nenhum lançamento encontrado</strong>
+                <p>Tente ajustar os filtros, mudar o mês ou cadastrar um novo lançamento.</p>
+                <button class="btn btn-primary" id="emptyAddTxBtn" type="button">${ICONS.plus} Adicionar lançamento</button>
+              </div>
+            ` : rows.map(({ item, entry, ownerKey }) => {
+              const oc = ownerColor(ownerKey);
+              const firstIdx = Number(item.primeiroMesIndex) || 0;
+              const startLbl = formatMonthLabel(firstIdx, true);
+              let periodLbl = startLbl;
+              if (item.repeticao === "Parcelado") {
+                const n = Math.max(1, parseInt(item.parcelas, 10) || 1);
+                periodLbl = `${startLbl} → ${formatMonthLabel(firstIdx + n - 1, true)}`;
+              } else if (item.repeticao === "Recorrente") {
+                periodLbl = item.parcelas ? `${startLbl} → ${formatMonthLabel(firstIdx + Number(item.parcelas) - 1, true)}` : `Desde ${startLbl}`;
+              }
               return `
-                <div class="row" data-action="edit-card" data-id="${escapeHtml(c.id)}">
-                  <div>
-                    <div style="font-weight:700;font-size:14px;">${escapeHtml(c.descricao)}</div>
-                    <div class="muted">${escapeHtml(c.cartao)} · <span class="pill">${escapeHtml(info.label)}</span> <span class="pill warn">${escapeHtml(displayPerson(c.deQuemE))}</span></div>
+                <div class="tx-row" data-edit-id="${esc(item.id)}">
+                  <div class="tx-main">
+                    <div class="tx-title">${esc(item.descricao)}</div>
+                    <div class="tx-meta">
+                      <span class="tx-tag"><span class="dot" style="background:${oc};"></span>${esc(ownerDisplayName(ownerKey))}</span>
+                      <span class="tx-tag">${esc(item.cartao)}</span>
+                      <span class="tx-tag">${esc(entry.badge)}</span>
+                      <span>${esc(periodLbl)}</span>
+                    </div>
                   </div>
-                  <div class="num" style="font-weight:800;">${brl(amt)}</div>
+                  <div class="tx-amount tabular">
+                    <strong>${formatMoney(entry.valor)}</strong>
+                    ${item.repeticao === "Parcelado" ? `<span>Total: ${formatMoney(item.valorTotalOuMensal)}</span>` : ""}
+                  </div>
                 </div>
               `;
             }).join("")}
-        </div>
-      `;
-    }
-
-    function renderAjustes() {
-      const configs = cardConfigsSorted();
-      return `
-        <div class="card stack">
-          <div style="font-weight:700;">Google Sheets (Web App /exec)</div>
-          <input class="field-input" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(state.webAppURL || "")}" />
-          <div class="muted">Última sinc.: ${state.config.ultimaSincronizacao ? escapeHtml(new Date(state.config.ultimaSincronizacao).toLocaleString("pt-BR")) : "Ainda não sincronizado"}</div>
-          <div class="grid-2">
-            <button class="btn-secondary" type="button" data-action="pull-sheet">↓ Baixar</button>
-            <button class="btn-primary" type="button" data-action="push-sheet">↑ Enviar</button>
           </div>
-        </div>
+        `;
 
-        <div class="card stack">
-          <div style="font-weight:700;">Nome da pessoa parceira</div>
-          <input class="field-input" id="partnerInput" placeholder="Ex.: Bruno" value="${escapeHtml(state.partnerLabel || "Bruno")}" />
-          <button class="btn-primary" type="button" data-action="save-partner">Salvar nome</button>
-        </div>
-
-        <div class="card stack">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:700;">Cartões (Listas da planilha)</span>
-            <button class="btn-mini" type="button" data-action="add-card-cfg">+ Novo cartão</button>
-          </div>
-          <div class="stack">${configs.map(cfg => `
-            <div class="card-item">
-              <div class="card-item-top">
-                <div>
-                  <div style="font-weight:700;font-size:14px;">${escapeHtml(cfg.cartao)}</div>
-                  <div class="muted">Titular: ${escapeHtml(displayPerson(cfg.titular))}${cfg.diaVencimento ? " · Venc. dia " + escapeHtml(cfg.diaVencimento) : ""}${cfg.diaFechamento ? " · Fecha dia " + escapeHtml(cfg.diaFechamento) : ""}</div>
-                </div>
-                <button class="btn-mini" type="button" data-action="edit-card-cfg" data-id="${escapeHtml(cfg.id)}">Editar</button>
-              </div>
-            </div>
-          `).join("")}</div>
-        </div>
-
-        <div class="card stack">
-          <div style="font-weight:700;">Aparência</div>
-          <div class="grid-2">
-            <button class="btn-secondary" type="button" data-action="theme-light">☀️ Claro</button>
-            <button class="btn-secondary" type="button" data-action="theme-dark">🌙 Escuro</button>
-          </div>
-        </div>
-
-        <div class="card stack">
-          <div style="font-weight:700;">Backup JSON e reset</div>
-          <div class="grid-2">
-            <button class="btn-secondary" type="button" data-action="export-backup">Exportar</button>
-            <label class="btn-secondary" style="text-align:center;cursor:pointer;">
-              Restaurar <input type="file" accept=".json" id="importBackupInput" style="display:none" />
-            </label>
-          </div>
-          <button class="btn-danger" type="button" data-action="reset-all">Zerar dados locais</button>
-        </div>
-      `;
-    }
-
-    function openModal(html) {
-      const sheet = document.getElementById("modalSheet");
-      sheet.innerHTML = html;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-    function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
-    function openOwnerDetail(ownerKey) {
-      const m = state.selectedMonth;
-      const items = (state.cartoes || [])
-        .map(c => ({ c, info: installmentInfo(c, m) }))
-        .filter(x => x.info.active && x.c.deQuemE === ownerKey);
-      const total = items.reduce((s, x) => s + x.info.monthly, 0);
-      const label = displayPerson(ownerKey);
-      openModal(`
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:17px;">${escapeHtml(label)}</strong>
-          <button type="button" data-action="close-modal">✕</button>
-        </div>
-        <div class="num" style="font-size:26px;font-weight:800;">${brl(total)}</div>
-        <div class="stack">
-          ${items.length === 0 ? `<div class="muted">Sem lançamentos neste mês.</div>` : items.map(({ c, info }) => `
-            <div class="row" style="cursor:default;">
-              <div>
-                <div style="font-weight:600;font-size:14px;">${escapeHtml(c.descricao)}</div>
-                <div class="muted">${escapeHtml(c.cartao)} · ${escapeHtml(info.label)}</div>
-              </div>
-              <strong class="num">${brl(info.monthly)}</strong>
-            </div>
-          `).join("")}
-        </div>
-        <button class="btn-primary" type="button" data-action="filter-by-owner-go" data-owner="${escapeHtml(ownerKey)}">Ver na aba Cartões</button>
-      `);
-    }
-
-    function openCardConfigModal(id) {
-      const ex = id ? cardConfigById(id) : null;
-      openModal(`
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:16px;">${ex ? "Editar cartão" : "Novo cartão"}</strong>
-          <button type="button" data-action="close-modal">✕</button>
-        </div>
-        <input class="field-input" id="cfgName" placeholder="Nome do cartão" value="${escapeHtml(ex?.cartao || "")}" />
-        <select class="field-input" id="cfgOwner">
-          ${OWNERS_CARD.map(t => `<option value="${t}" ${ex?.titular===t?"selected":""}>Titular: ${escapeHtml(displayPerson(t))}</option>`).join("")}
-        </select>
-        <div class="grid-2">
-          <input class="field-input" id="cfgClose" type="number" min="1" max="31" placeholder="Dia fechamento (opc.)" value="${ex?.diaFechamento ?? ""}" />
-          <input class="field-input" id="cfgDue" type="number" min="1" max="31" placeholder="Dia vencimento (opc.)" value="${ex?.diaVencimento ?? ""}" />
-        </div>
-        <button class="btn-primary" type="button" data-action="save-card-cfg" data-id="${escapeHtml(ex?.id || "")}">Salvar cartão</button>
-        ${ex ? `<button class="btn-danger" type="button" data-action="delete-card-cfg" data-id="${escapeHtml(ex.id)}">Remover cartão</button>` : ""}
-      `);
-    }
-
-    function openCardModal(id) {
-      const ex = id != null ? (state.cartoes || []).find(c => String(c.id) === String(id)) : null;
-      if (cardConfigsSorted().length === 0) ensureCardConfig("Cartão de crédito Itaú", "Parceiro");
-      const list = cardConfigsSorted();
-      openModal(`
-        <strong style="font-size:16px;">${ex ? "Editar gasto de cartão" : "Novo gasto de cartão"}</strong>
-        <select class="field-input" id="mCard">${list.map(cfg => `<option value="${escapeHtml(cfg.cartao)}" ${ex?.cartao===cfg.cartao?"selected":""}>${escapeHtml(cfg.cartao)}</option>`).join("")}</select>
-        <input class="field-input" id="mDesc" placeholder="Descrição" value="${escapeHtml(ex?.descricao || "")}" />
-        <select class="field-input" id="mRep">
-          ${["Único","Parcelado","Recorrente"].map(r => `<option value="${r}" ${ex?.repeticao===r?"selected":""}>${r}</option>`).join("")}
-        </select>
-        <input class="field-input" id="mVal" type="number" step="0.01" placeholder="Valor total ou mensal" value="${ex?.valorTotalOuMensal ?? ""}" />
-        <input class="field-input" id="mParc" type="number" min="1" max="48" placeholder="Parcelas" value="${ex?.parcelas || 1}" />
-        <select class="field-input" id="mOwner">${OWNERS_CARD.map(o => `<option value="${o}" ${ex?.deQuemE===o?"selected":""}>${escapeHtml(displayPerson(o))}</option>`).join("")}</select>
-        <button class="btn-primary" type="button" data-action="save-card" data-id="${escapeHtml(ex ? ex.id : "")}">Guardar</button>
-        ${ex ? `<button class="btn-danger" type="button" data-action="delete-card" data-id="${escapeHtml(ex.id)}">Apagar lançamento</button>` : ""}
-      `);
-    }
-
-    function bindDynamicControls() {
-      const searchEl = document.getElementById("cardSearchInput");
-      if (searchEl) searchEl.addEventListener("input", () => { cardSearch = searchEl.value; render(); });
-
-      const scopeEl = document.getElementById("cardScopeSelect");
-      if (scopeEl) scopeEl.addEventListener("change", () => { cardScope = Number(scopeEl.value) || 0; render(); });
-
-      const filterEl = document.getElementById("cardFilterSelect");
-      if (filterEl) filterEl.addEventListener("change", () => { cardFilter = filterEl.value; render(); });
-
-      const importEl = document.getElementById("importBackupInput");
-      if (importEl) importEl.addEventListener("change", async () => {
-        const file = importEl.files && importEl.files[0];
-        if (!file) return;
-        try {
-          const parsed = JSON.parse(await file.text());
-          state = { ...defaultState(), ...parsed };
-          saveState(true); render(); showToast("Backup restaurado!");
-        } catch { showToast("JSON inválido."); }
-      });
-    }
-
-    function render() {
-      syncChrome();
-      const app = document.getElementById("app");
-      if (activeTab === "resumo") app.innerHTML = renderResumo();
-      else if (activeTab === "cartoes") app.innerHTML = renderCartoes();
-      else app.innerHTML = renderAjustes();
-      bindDynamicControls();
-    }
-
-    async function pullFromSheet() {
-      const url = clean(document.getElementById("urlInput")?.value || state.webAppURL);
-      if (!url) return showToast("Informe a URL /exec em Ajustes.");
-      state.webAppURL = url;
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        const data = await res.json();
-        if (data.ok === false) throw new Error(data.error || "Erro na planilha");
-        state.config = { ...state.config, ...(data.config || {}) };
-        state.cartoes = data.cartoes || [];
-        state.statusMensal = data.statusMensal || [];
-        if (Array.isArray(data.cartoesConfig) && data.cartoesConfig.length) {
-          state.cartoesConfig = data.cartoesConfig.map((c, i) => ({
-            id: c.id || ("card_import_" + i),
-            cartao: clean(c.cartao),
-            titular: clean(c.titular) || "Parceiro",
-            diaFechamento: c.diaFechamento ?? null,
-            diaVencimento: c.diaVencimento ?? null
-          })).filter(c => c.cartao);
-        }
-        state.hasUnsynced = false;
-        saveState(false); render(); showToast("Atualizado da planilha!");
-      } catch (e) { showToast("Erro ao baixar: " + e.message); }
-    }
-
-    async function pushToSheet() {
-      const url = clean(document.getElementById("urlInput")?.value || state.webAppURL);
-      if (!url) return showToast("Informe a URL /exec em Ajustes.");
-      state.webAppURL = url;
-      try {
-        const payload = {
-          config: { ...state.config, ultimaSincronizacao: new Date().toISOString() },
-          cartoes: state.cartoes,
-          statusMensal: state.statusMensal,
-          cartoesConfig: state.cartoesConfig
+        document.getElementById("prevMonthBtn").onclick = () => {
+          state.selectedMonthIndex -= 1;
+          saveState();
+          renderCartoes();
         };
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+        document.getElementById("nextMonthBtn").onclick = () => {
+          state.selectedMonthIndex += 1;
+          saveState();
+          renderCartoes();
+        };
+        document.getElementById("toggleScopeBtn").onclick = () => {
+          state.filters.scope = f.scope === "mes" ? "todos" : "mes";
+          renderCartoes();
+        };
+        document.getElementById("searchInput").oninput = (e) => {
+          state.filters.search = e.target.value;
+          const pos = e.target.selectionStart;
+          renderCartoes();
+          const inp = document.getElementById("searchInput");
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        };
+        document.getElementById("filterCardSel").onchange = (e) => { state.filters.cartao = e.target.value; renderCartoes(); };
+        document.getElementById("filterOwnerSel").onchange = (e) => { state.filters.responsavel = e.target.value; renderCartoes(); };
+        document.getElementById("filterTypeSel").onchange = (e) => { state.filters.tipo = e.target.value; renderCartoes(); };
+        const clearBtn = document.getElementById("clearFiltersBtn");
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            state.filters = { search: "", cartao: "todos", responsavel: "todos", tipo: "todos", scope: f.scope };
+            renderCartoes();
+          };
+        }
+        document.getElementById("newTxBtn").onclick = () => openTransactionModal(null);
+        const emptyAdd = document.getElementById("emptyAddTxBtn");
+        if (emptyAdd) emptyAdd.onclick = () => openTransactionModal(null);
+        root.querySelectorAll("[data-edit-id]").forEach((el) => {
+          el.onclick = () => {
+            const target = state.cartoes.find((it) => String(it.id) === el.dataset.editId);
+            if (target) openTransactionModal(target);
+          };
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Falha ao salvar");
-        if (data.warning) {
-          saveState(true); render(); return showToast(data.warning);
-        }
-        state.config.ultimaSincronizacao = data.ultimaSincronizacao || payload.config.ultimaSincronizacao;
-        state.hasUnsynced = false;
-        saveState(false); render(); showToast("Enviado para a planilha!");
-      } catch (e) { showToast("Erro ao enviar: " + e.message); }
-    }
-
-    document.addEventListener("click", (ev) => {
-      const tabBtn = ev.target.closest(".tab-btn");
-      if (tabBtn) {
-        activeTab = tabBtn.dataset.tab;
-        render();
-        return;
       }
 
-      const actionEl = ev.target.closest("[data-action]");
-      if (!actionEl) return;
-      const action = actionEl.dataset.action;
+      /* Tab 3: Ajustes */
+      function renderAjustes() {
+        const root = document.getElementById("viewRoot");
+        const hasUrl = Boolean((state.sheetUrl || "").trim());
+        const dotCls = !hasUrl ? "dot-muted" : state.isDirty ? "dot-warning" : "dot-success";
+        const statusLabel = !hasUrl
+          ? "Não configurado"
+          : state.isDirty
+          ? "Alterações locais pendentes"
+          : "Conectado à planilha";
+        const syncSub = state.config.ultimaSincronizacao
+          ? `Última sinc.: ${formatFullDateTime(state.config.ultimaSincronizacao)} (${relativeTime(state.config.ultimaSincronizacao)})`
+          : "Ainda não sincronizado";
 
-      if (action === "close-modal") return closeModal();
-      if (action === "month-prev") { state.selectedMonth = Math.max(0, state.selectedMonth - 1); saveState(false); return render(); }
-      if (action === "month-next") { state.selectedMonth = state.selectedMonth + 1; saveState(false); return render(); }
-      if (action === "month-today") { state.selectedMonth = currentMonthIndex(); saveState(false); return render(); }
+        const ownerKeys = ["Parceiro", "Conta da casa", "Sam", "Andrea", "Outros"];
+        const activeHex = normalizeHex(state.config.accentColor, "#047857");
 
-      if (action === "owner-detail") return openOwnerDetail(actionEl.dataset.owner);
-      if (action === "filter-by-owner-go") {
-        ownerFilter = actionEl.dataset.owner;
-        cardScope = 0;
-        activeTab = "cartoes";
-        closeModal();
-        return render();
-      }
-      if (action === "owner-filter") { ownerFilter = actionEl.dataset.owner; return render(); }
-      if (action === "reset-card-filters") { cardScope = 0; cardFilter = "Todos"; ownerFilter = "Todos"; cardSearch = ""; return render(); }
+        root.innerHTML = `
+          <!-- Google Sheets Card -->
+          <section class="card card-padded">
+            <h2 class="settings-card-title">Google Sheets (Web App /exec)</h2>
+            <p class="settings-desc">Sincronize lançamentos, cartões e status de pagamento diretamente com a planilha v2.</p>
 
-      if (action === "toggle-invoice") return toggleStatus(state.selectedMonth, "fatura", actionEl.dataset.invoice);
+            <div class="sync-status-box">
+              <div class="sync-status-left">
+                <span class="dot ${dotCls}"></span>
+                <div>
+                  <strong>${statusLabel}</strong>
+                  <span>${esc(syncSub)}</span>
+                </div>
+              </div>
+              <button class="btn btn-sm" id="toggleUrlEditorBtn" type="button">
+                ${state.urlEditorOpen || !hasUrl ? "Fechar link" : "Configurar link"}
+              </button>
+            </div>
 
-      if (action === "add-card") return openCardModal(null);
-      if (action === "edit-card") return openCardModal(actionEl.dataset.id);
-      if (action === "save-card") {
-        const id = actionEl.dataset.id ? Number(actionEl.dataset.id) : null;
-        const cardName = document.getElementById("mCard").value;
-        ensureCardConfig(cardName, "Parceiro");
-        const existing = id != null ? state.cartoes.find(c => Number(c.id) === id) : null;
-        const item = {
-          id: id || Date.now(),
-          cartao: cardName,
-          descricao: clean(document.getElementById("mDesc").value),
-          repeticao: document.getElementById("mRep").value,
-          valorTotalOuMensal: Number(document.getElementById("mVal").value) || 0,
-          parcelas: Math.max(1, Number(document.getElementById("mParc").value) || 1),
-          primeiroMesIndex: existing ? existing.primeiroMesIndex : state.selectedMonth,
-          deQuemE: document.getElementById("mOwner").value
+            <div id="urlEditorWrap" class="${state.urlEditorOpen || !hasUrl ? "" : "hidden"}" style="margin-bottom:14px;">
+              <div class="field">
+                <label for="sheetUrlInput">URL da implantação (/exec)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input class="input" id="sheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.sheetUrl)}" style="flex:1;min-width:220px;" />
+                  <button class="btn btn-primary" id="saveUrlBtn" type="button">Salvar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-grid">
+              <button class="btn ${!state.isDirty ? "btn-primary" : ""}" id="downloadBtn" type="button" ${isSyncing ? "disabled" : ""}>
+                ${ICONS.download} <span>${isSyncing ? "Aguarde..." : "Baixar"}</span>
+              </button>
+              <button class="btn ${state.isDirty ? "btn-primary" : ""}" id="uploadBtn" type="button" ${isSyncing ? "disabled" : ""}>
+                ${ICONS.upload} <span>${state.isDirty ? "Enviar alterações" : "Enviar"}</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Personalização & Cores -->
+          <section class="card card-padded">
+            <h2 class="settings-card-title">Personalização &amp; cores</h2>
+            <p class="settings-desc">Escolha o modo visual, a cor de destaque do app e as cores de cada responsável.</p>
+
+            <div class="field" style="margin-bottom:16px;">
+              <label>Aparência</label>
+              <div class="segmented">
+                <button type="button" class="seg-btn ${state.config.themeMode === "auto" ? "active" : ""}" data-theme-mode="auto">${ICONS.monitor} Auto</button>
+                <button type="button" class="seg-btn ${state.config.themeMode === "light" ? "active" : ""}" data-theme-mode="light">${ICONS.sun} Claro</button>
+                <button type="button" class="seg-btn ${state.config.themeMode === "dark" ? "active" : ""}" data-theme-mode="dark">${ICONS.moon} Escuro</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:18px;">
+              <label>Cor principal do app</label>
+              <div class="swatch-grid">
+                ${ACCENT_PRESETS.map((p) => {
+                  const isSel = activeHex === p.hex.toLowerCase();
+                  return `<button type="button" class="swatch-btn ${isSel ? "active" : ""}" style="background:${p.hex};" data-accent="${p.hex}" title="${p.name}" aria-label="${p.name}">${isSel ? ICONS.check : ""}</button>`;
+                }).join("")}
+                <label class="custom-color-chip" title="Escolher qualquer cor">
+                  <input type="color" id="customAccentInput" value="${activeHex}" />
+                  <span class="tabular" id="accentHexLabel">${activeHex.toUpperCase()}</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <label style="margin:0;">Cores dos responsáveis</label>
+                <button type="button" class="link-btn" id="resetColorsBtn">Restaurar padrão</button>
+              </div>
+              <div class="owner-color-list">
+                ${ownerKeys.map((key) => {
+                  const name = ownerDisplayName(key);
+                  const hex = ownerColor(key);
+                  return `
+                    <div class="owner-color-item">
+                      <div class="owner-color-info">
+                        <div class="avatar" style="${avatarStyle(hex)}">${esc(name.charAt(0).toUpperCase())}</div>
+                        <span>${esc(name)}</span>
+                      </div>
+                      <input type="color" class="color-input-mini" data-owner-color="${esc(key)}" value="${hex}" title="Cor de ${esc(name)}" />
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- Nome da pessoa parceira -->
+          <section class="card card-padded">
+            <h2 class="settings-card-title">Nome da pessoa parceira</h2>
+            <p class="settings-desc">Usado nos rótulos do Resumo, filtros e avatares.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input class="input" id="partnerNameInput" type="text" value="${esc(state.config.partnerName)}" placeholder="Ex.: Bruno" style="flex:1;min-width:180px;" />
+              <button class="btn btn-primary" id="savePartnerBtn" type="button">Salvar nome</button>
+            </div>
+          </section>
+
+          <!-- Cartões configurados -->
+          <section class="card card-padded">
+            <div class="section-head" style="margin-bottom:12px;">
+              <div>
+                <h2 class="settings-card-title" style="margin:0;">Cartões (Listas da planilha)</h2>
+              </div>
+              <button class="btn btn-sm" id="newCardCfgBtn" type="button">${ICONS.plus} Novo cartão</button>
+            </div>
+            ${state.cartoesConfig.length === 0
+              ? `<p class="settings-desc" style="margin:0;">Nenhum cartão cadastrado ainda. Baixe da planilha ou crie manualmente.</p>`
+              : state.cartoesConfig.map((c) => `
+                <div class="config-card-item">
+                  <div>
+                    <strong>${esc(c.cartao)}</strong>
+                    <span>Titular: ${esc(c.titular === "Parceiro" ? ownerDisplayName("Parceiro") : (c.titular || "—"))}${c.diaFechamento ? ` · Fecha dia ${c.diaFechamento}` : ""}${c.diaVencimento ? ` · Vence dia ${c.diaVencimento}` : ""}</span>
+                  </div>
+                  <button class="btn btn-sm" data-edit-card-id="${esc(c.id)}" type="button">Editar</button>
+                </div>
+              `).join("")}
+          </section>
+
+          <!-- Backup Local -->
+          <section class="card card-padded">
+            <h2 class="settings-card-title">Backup local (JSON)</h2>
+            <p class="settings-desc">Exporte ou restaure uma cópia de segurança completa dos dados e cores do aplicativo.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="exportJsonBtn" type="button">${ICONS.download} Exportar JSON</button>
+              <button class="btn btn-sm" id="importJsonBtn" type="button">${ICONS.upload} Importar JSON</button>
+              <button class="btn btn-sm btn-danger" id="clearLocalBtn" type="button">${ICONS.trash} Limpar cache</button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById("toggleUrlEditorBtn").onclick = () => {
+          state.urlEditorOpen = !state.urlEditorOpen;
+          renderAjustes();
         };
-        if (!item.descricao || item.valorTotalOuMensal <= 0) return showToast("Preencha descrição e valor.");
-        const idx = state.cartoes.findIndex(c => Number(c.id) === Number(item.id));
-        if (idx >= 0) state.cartoes[idx] = item; else state.cartoes.push(item);
-        saveState(true); closeModal(); render(); return showToast("Salvo!");
-      }
-      if (action === "delete-card") {
-        const id = Number(actionEl.dataset.id);
-        if (!confirm("Deseja realmente excluir este lançamento?")) return;
-        state.cartoes = state.cartoes.filter(c => Number(c.id) !== id);
-        saveState(true); closeModal(); render(); return showToast("Excluído.");
+        document.getElementById("saveUrlBtn").onclick = () => {
+          const val = document.getElementById("sheetUrlInput").value.trim();
+          state.sheetUrl = val;
+          state.urlEditorOpen = false;
+          saveState();
+          render();
+          showToast("Link /exec salvo!", "success");
+        };
+        document.getElementById("downloadBtn").onclick = syncDownload;
+        document.getElementById("uploadBtn").onclick = syncUpload;
+
+        root.querySelectorAll("[data-theme-mode]").forEach((btn) => {
+          btn.onclick = () => {
+            state.config.themeMode = btn.dataset.themeMode;
+            saveState();
+            applyTheme();
+            renderAjustes();
+          };
+        });
+
+        root.querySelectorAll("[data-accent]").forEach((btn) => {
+          btn.onclick = () => {
+            state.config.accentColor = btn.dataset.accent;
+            saveState();
+            applyTheme();
+            renderAjustes();
+          };
+        });
+
+        const customAccent = document.getElementById("customAccentInput");
+        customAccent.oninput = (e) => {
+          state.config.accentColor = e.target.value;
+          document.getElementById("accentHexLabel").textContent = e.target.value.toUpperCase();
+          applyTheme();
+        };
+        customAccent.onchange = () => {
+          saveState();
+          renderAjustes();
+        };
+
+        root.querySelectorAll("[data-owner-color]").forEach((inp) => {
+          inp.onchange = (e) => {
+            const key = inp.dataset.ownerColor;
+            state.config.ownerColors[key] = e.target.value;
+            saveState();
+            renderAjustes();
+          };
+        });
+
+        document.getElementById("resetColorsBtn").onclick = () => {
+          state.config.accentColor = "#047857";
+          state.config.ownerColors = { ...DEFAULT_OWNER_COLORS };
+          state.config.themeMode = "auto";
+          saveState();
+          applyTheme();
+          renderAjustes();
+          showToast("Cores restauradas para o padrão.", "success");
+        };
+
+        document.getElementById("savePartnerBtn").onclick = () => {
+          const v = document.getElementById("partnerNameInput").value.trim();
+          if (!v) return;
+          state.config.partnerName = v;
+          saveState();
+          render();
+          showToast("Nome atualizado!", "success");
+        };
+
+        document.getElementById("newCardCfgBtn").onclick = () => openCardConfigModal(null);
+        root.querySelectorAll("[data-edit-card-id]").forEach((btn) => {
+          btn.onclick = () => {
+            const found = state.cartoesConfig.find((c) => String(c.id) === btn.dataset.editCardId);
+            if (found) openCardConfigModal(found);
+          };
+        });
+
+        document.getElementById("exportJsonBtn").onclick = () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `controle-casa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast("Backup exportado!", "success");
+        };
+        document.getElementById("importJsonBtn").onclick = () => {
+          document.getElementById("importJsonInput").click();
+        };
+        document.getElementById("clearLocalBtn").onclick = () => {
+          if (!confirm("Isso limpa os dados locais do navegador (a planilha do Google Sheets NÃO é apagada). Continuar?")) return;
+          const keepUrl = state.sheetUrl;
+          localStorage.removeItem(STORAGE_KEY);
+          Object.assign(state, defaultState(), { sheetUrl: keepUrl });
+          applyTheme();
+          render();
+          showToast("Cache local limpo. Clique em ↓ Baixar para recarregar da planilha.", "info");
+        };
       }
 
-      if (action === "save-partner") {
-        state.partnerLabel = clean(document.getElementById("partnerInput").value) || "Bruno";
-        saveState(true); render(); return showToast("Nome salvo!");
+      /* Modals */
+      function openModal(html) {
+        const backdrop = document.getElementById("modalBackdrop");
+        const sheet = document.getElementById("modalSheet");
+        sheet.innerHTML = html;
+        backdrop.classList.remove("hidden");
+        backdrop.onclick = (e) => { if (e.target === backdrop) closeModal(); };
       }
-      if (action === "add-card-cfg") return openCardConfigModal(null);
-      if (action === "edit-card-cfg") return openCardConfigModal(actionEl.dataset.id);
-      if (action === "save-card-cfg") {
-        const id = actionEl.dataset.id || "";
-        const name = clean(document.getElementById("cfgName").value);
-        if (!name) return showToast("Digite o nome do cartão.");
-        const titular = document.getElementById("cfgOwner").value;
-        const closeDayRaw = document.getElementById("cfgClose").value;
-        const dueDayRaw = document.getElementById("cfgDue").value;
-        const diaFechamento = closeDayRaw ? Math.min(31, Math.max(1, Number(closeDayRaw))) : null;
-        const diaVencimento = dueDayRaw ? Math.min(31, Math.max(1, Number(dueDayRaw))) : null;
 
-        const list = state.cartoesConfig || [];
-        if (list.some(c => c.cartao.toLowerCase() === name.toLowerCase() && c.id !== id)) {
-          return showToast("Já existe um cartão com esse nome.");
-        }
-        if (id) {
-          const cfg = cardConfigById(id);
-          if (!cfg) return;
-          const oldName = cfg.cartao;
-          cfg.cartao = name;
-          cfg.titular = titular;
-          cfg.diaFechamento = diaFechamento;
-          cfg.diaVencimento = diaVencimento;
-          if (oldName !== name) {
-            state.cartoes = state.cartoes.map(c => c.cartao === oldName ? { ...c, cartao: name } : c);
-            state.statusMensal = state.statusMensal.map(s => (normType(s.tipo) === "fatura" && s.nome === oldName) ? { ...s, nome: name } : s);
-            if (cardFilter === oldName) cardFilter = name;
+      function closeModal() {
+        document.getElementById("modalBackdrop").classList.add("hidden");
+      }
+
+      function openTransactionModal(existing) {
+        const isEdit = Boolean(existing);
+        const cardNames = Array.from(new Set([
+          ...state.cartoesConfig.map((c) => c.cartao),
+          ...(existing && existing.cartao ? [existing.cartao] : [])
+        ].filter(Boolean)));
+        if (cardNames.length === 0) cardNames.push("Cartão de crédito");
+
+        const ownerKey = existing ? normalizeOwnerKey(existing.deQuemE || existing.responsavelPlanilha) : "Parceiro";
+        const tipo = existing ? (existing.repeticao || "Único") : "Único";
+        const monthVal = existing ? ymInputFromIndex(Number(existing.primeiroMesIndex) || 0) : ymInputFromIndex(state.selectedMonthIndex);
+        const parcelsVal = existing && existing.parcelas !== null && existing.parcelas !== undefined ? existing.parcelas : (tipo === "Parcelado" ? 2 : "");
+
+        openModal(`
+          <div class="modal-head">
+            <h3>${isEdit ? "Editar lançamento" : "Novo lançamento"}</h3>
+            <button class="icon-btn" id="mCloseBtn" type="button" style="width:34px;height:34px;">${ICONS.x}</button>
+          </div>
+
+          <div class="field">
+            <label for="mDesc">Descrição</label>
+            <input class="input" id="mDesc" type="text" placeholder="Ex.: Compras supermercado" value="${esc(existing ? existing.descricao : "")}" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="mCard">Cartão</label>
+              <select class="select" id="mCard">
+                ${cardNames.map((n) => `<option value="${esc(n)}" ${existing && existing.cartao === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="mOwner">Responsável</label>
+              <select class="select" id="mOwner">
+                <option value="Parceiro" ${ownerKey === "Parceiro" ? "selected" : ""}>${esc(ownerDisplayName("Parceiro"))}</option>
+                <option value="Conta da casa" ${ownerKey === "Conta da casa" ? "selected" : ""}>Casa</option>
+                <option value="Sam" ${ownerKey === "Sam" ? "selected" : ""}>Sam</option>
+                <option value="Andrea" ${ownerKey === "Andrea" ? "selected" : ""}>Andrea</option>
+                <option value="Outros" ${ownerKey === "Outros" ? "selected" : ""}>Outros</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="mTipo">Tipo</label>
+              <select class="select" id="mTipo">
+                <option value="Único" ${tipo === "Único" ? "selected" : ""}>Único</option>
+                <option value="Parcelado" ${tipo === "Parcelado" ? "selected" : ""}>Parcelado</option>
+                <option value="Recorrente" ${tipo === "Recorrente" ? "selected" : ""}>Recorrente</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mFirstMonth">1º mês da cobrança</label>
+              <input class="input" id="mFirstMonth" type="month" value="${monthVal}" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label id="mValLabel" for="mVal">${tipo === "Parcelado" ? "Valor TOTAL da compra (R$)" : tipo === "Recorrente" ? "Valor mensal (R$)" : "Valor (R$)"}</label>
+              <input class="input tabular" id="mVal" type="number" step="0.01" min="0" placeholder="0,00" value="${existing ? Number(existing.valorTotalOuMensal).toFixed(2) : ""}" />
+            </div>
+            <div class="field" id="mParcelsWrap">
+              <label id="mParcelsLabel" for="mParcels">Nº parcelas / meses</label>
+              <input class="input tabular" id="mParcels" type="number" step="1" min="1" placeholder="Opcional se recorrente" value="${esc(parcelsVal)}" />
+            </div>
+          </div>
+
+          <div class="preview-box hidden" id="mPreviewBox"></div>
+
+          <div class="modal-foot">
+            <div>
+              ${isEdit ? `<button class="btn btn-danger" id="mDeleteBtn" type="button">${ICONS.trash} Excluir</button>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" id="mCancelBtn" type="button">Cancelar</button>
+              <button class="btn btn-primary" id="mSaveBtn" type="button">Salvar</button>
+            </div>
+          </div>
+        `);
+
+        const mTipo = document.getElementById("mTipo");
+        const mVal = document.getElementById("mVal");
+        const mParcels = document.getElementById("mParcels");
+        const mParcelsWrap = document.getElementById("mParcelsWrap");
+        const mValLabel = document.getElementById("mValLabel");
+        const mParcelsLabel = document.getElementById("mParcelsLabel");
+        const mPreview = document.getElementById("mPreviewBox");
+
+        function updateModalPreview() {
+          const t = mTipo.value;
+          const v = parseFloat(mVal.value) || 0;
+          const p = parseInt(mParcels.value, 10);
+          mValLabel.textContent = t === "Parcelado" ? "Valor TOTAL da compra (R$)" : t === "Recorrente" ? "Valor mensal (R$)" : "Valor (R$)";
+          mParcelsWrap.classList.toggle("hidden", t === "Único");
+          mParcelsLabel.textContent = t === "Recorrente" ? "Meses (vazio = sem fim)" : "Nº de parcelas";
+
+          if (t === "Parcelado" && v > 0 && p > 0) {
+            mPreview.textContent = `Previsão: ${p}x de ${formatMoney(v / p)} por mês`;
+            mPreview.classList.remove("hidden");
+          } else if (t === "Recorrente" && v > 0) {
+            mPreview.textContent = p > 0
+              ? `Previsão: ${formatMoney(v)}/mês durante ${p} meses`
+              : `Previsão: ${formatMoney(v)}/mês sem data final`;
+            mPreview.classList.remove("hidden");
+          } else {
+            mPreview.classList.add("hidden");
           }
-        } else {
-          list.push({ id: "card_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), cartao: name, titular, diaFechamento, diaVencimento });
         }
-        state.cartoesConfig = list;
-        saveState(true); closeModal(); render(); return showToast("Cartão salvo!");
-      }
-      if (action === "delete-card-cfg") {
-        const id = actionEl.dataset.id;
-        const cfg = cardConfigById(id);
-        if (!cfg) return;
-        if (!confirm(`Remover o cartão "${cfg.cartao}"?`)) return;
-        state.cartoesConfig = state.cartoesConfig.filter(c => c.id !== id);
-        if (cardFilter === cfg.cartao) cardFilter = "Todos";
-        saveState(true); closeModal(); render(); return showToast("Cartão removido.");
+
+        mTipo.onchange = updateModalPreview;
+        mVal.oninput = updateModalPreview;
+        mParcels.oninput = updateModalPreview;
+        updateModalPreview();
+
+        document.getElementById("mCloseBtn").onclick = closeModal;
+        document.getElementById("mCancelBtn").onclick = closeModal;
+
+        const delBtn = document.getElementById("mDeleteBtn");
+        if (delBtn) {
+          delBtn.onclick = () => {
+            if (!confirm(`Excluir "${existing.descricao}"?`)) return;
+            state.cartoes = state.cartoes.filter((it) => it !== existing);
+            state.isDirty = true;
+            saveState();
+            closeModal();
+            render();
+            showToast("Lançamento removido (clique em ↑ Enviar para gravar na planilha).", "info");
+          };
+        }
+
+        document.getElementById("mSaveBtn").onclick = () => {
+          const descricao = document.getElementById("mDesc").value.trim();
+          const cartao = document.getElementById("mCard").value;
+          const deQuemE = document.getElementById("mOwner").value;
+          const repeticao = mTipo.value;
+          const valor = Math.round((parseFloat(mVal.value) || 0) * 100) / 100;
+          const firstIdx = indexFromYMString(document.getElementById("mFirstMonth").value);
+          const pRaw = mParcels.value.trim();
+
+          if (!descricao || !cartao || valor <= 0) {
+            showToast("Preencha descrição, cartão e um valor maior que zero.", "warning");
+            return;
+          }
+
+          let parcelas = 1;
+          if (repeticao === "Parcelado") parcelas = Math.max(1, parseInt(pRaw, 10) || 1);
+          else if (repeticao === "Recorrente") parcelas = pRaw && parseInt(pRaw, 10) > 0 ? parseInt(pRaw, 10) : null;
+
+          const respPlanilha = deQuemE === "Parceiro"
+            ? (state.config.partnerName || "Bruno")
+            : deQuemE === "Conta da casa"
+            ? "Casa"
+            : deQuemE;
+
+          if (isEdit) {
+            existing.descricao = descricao;
+            existing.cartao = cartao;
+            existing.deQuemE = deQuemE;
+            existing.responsavelPlanilha = respPlanilha;
+            existing.repeticao = repeticao;
+            existing.valorTotalOuMensal = valor;
+            existing.parcelas = parcelas;
+            existing.primeiroMesIndex = firstIdx;
+          } else {
+            state.cartoes.push({
+              id: Date.now(),
+              cartao,
+              descricao,
+              repeticao,
+              valorTotalOuMensal: valor,
+              parcelas,
+              primeiroMesIndex: firstIdx,
+              responsavelPlanilha: respPlanilha,
+              deQuemE,
+              dataLancamento: new Date().toLocaleDateString("pt-BR"),
+              dataCompra: new Date().toLocaleDateString("pt-BR"),
+              meu: 0, bruno: 0, casa: 0
+            });
+          }
+
+          state.isDirty = true;
+          saveState();
+          closeModal();
+          render();
+          showToast(isEdit ? "Lançamento atualizado!" : "Lançamento adicionado!", "success");
+        };
       }
 
-      if (action === "theme-light") { state.theme = "light"; saveState(false); return render(); }
-      if (action === "theme-dark") { state.theme = "dark"; saveState(false); return render(); }
-      if (action === "pull-sheet") return pullFromSheet();
-      if (action === "push-sheet") return pushToSheet();
-      if (action === "export-backup") {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "controle_casa_backup.json";
-        a.click();
-        return;
-      }
-      if (action === "reset-all") {
-        if (!confirm("Zerar todos os dados locais para iniciar do zero?")) return;
-        const keepTheme = state.theme;
-        const keepUrl = state.webAppURL;
-        state = { ...defaultState(), theme: keepTheme, webAppURL: keepUrl };
-        writeStorage(JSON.stringify(state));
-        cardFilter = "Todos"; ownerFilter = "Todos"; cardSearch = "";
-        render(); return showToast("App zerado.");
-      }
-    });
+      function openCardConfigModal(existing) {
+        const isEdit = Boolean(existing);
+        const titular = existing ? (existing.titular || "Parceiro") : "Parceiro";
 
-    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "modalBackdrop") closeModal();
-    });
-    document.getElementById("btnPull").addEventListener("click", () => {
-      if (activeTab === "ajustes") pullFromSheet();
-      else { activeTab = "ajustes"; render(); showToast("Confira a URL /exec em Ajustes."); }
-    });
-    document.getElementById("btnAdd").addEventListener("click", () => {
-      if (activeTab === "cartoes") openCardModal(null);
-    });
+        openModal(`
+          <div class="modal-head">
+            <h3>${isEdit ? "Editar cartão" : "Novo cartão"}</h3>
+            <button class="icon-btn" id="cCloseBtn" type="button" style="width:34px;height:34px;">${ICONS.x}</button>
+          </div>
+          <div class="field">
+            <label for="cName">Nome do cartão</label>
+            <input class="input" id="cName" type="text" placeholder="Ex.: Cartão Nubank" value="${esc(existing ? existing.cartao : "")}" />
+          </div>
+          <div class="field">
+            <label for="cTitular">Titular</label>
+            <select class="select" id="cTitular">
+              <option value="Parceiro" ${titular === "Parceiro" ? "selected" : ""}>${esc(ownerDisplayName("Parceiro"))}</option>
+              <option value="Conta da casa" ${titular === "Conta da casa" ? "selected" : ""}>Casa</option>
+              <option value="Sam" ${titular === "Sam" ? "selected" : ""}>Sam</option>
+              <option value="Andrea" ${titular === "Andrea" ? "selected" : ""}>Andrea</option>
+              <option value="Outros" ${titular === "Outros" ? "selected" : ""}>Outros</option>
+            </select>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="cCloseDay">Dia de fechamento (opcional)</label>
+              <input class="input tabular" id="cCloseDay" type="number" min="1" max="31" value="${esc(existing && existing.diaFechamento ? existing.diaFechamento : "")}" />
+            </div>
+            <div class="field">
+              <label for="cDueDay">Dia de vencimento (opcional)</label>
+              <input class="input tabular" id="cDueDay" type="number" min="1" max="31" value="${esc(existing && existing.diaVencimento ? existing.diaVencimento : "")}" />
+            </div>
+          </div>
+          <div class="modal-foot">
+            <div>
+              ${isEdit ? `<button class="btn btn-danger" id="cDeleteBtn" type="button">${ICONS.trash} Excluir</button>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" id="cCancelBtn" type="button">Cancelar</button>
+              <button class="btn btn-primary" id="cSaveBtn" type="button">Salvar</button>
+            </div>
+          </div>
+        `);
 
-    render();
+        document.getElementById("cCloseBtn").onclick = closeModal;
+        document.getElementById("cCancelBtn").onclick = closeModal;
+
+        const delBtn = document.getElementById("cDeleteBtn");
+        if (delBtn) {
+          delBtn.onclick = () => {
+            if (!confirm(`Remover o cartão "${existing.cartao}" da lista?`)) return;
+            state.cartoesConfig = state.cartoesConfig.filter((c) => c !== existing);
+            state.isDirty = true;
+            saveState();
+            closeModal();
+            render();
+          };
+        }
+
+        document.getElementById("cSaveBtn").onclick = () => {
+          const nome = document.getElementById("cName").value.trim();
+          if (!nome) {
+            showToast("Informe o nome do cartão.", "warning");
+            return;
+          }
+          const t = document.getElementById("cTitular").value;
+          const dc = parseInt(document.getElementById("cCloseDay").value, 10) || null;
+          const dv = parseInt(document.getElementById("cDueDay").value, 10) || null;
+
+          if (isEdit) {
+            existing.cartao = nome;
+            existing.titular = t;
+            existing.diaFechamento = dc;
+            existing.diaVencimento = dv;
+          } else {
+            state.cartoesConfig.push({
+              id: "card_" + Date.now(),
+              cartao: nome,
+              titular: t,
+              diaFechamento: dc,
+              diaVencimento: dv
+            });
+          }
+          state.isDirty = true;
+          saveState();
+          closeModal();
+          render();
+          showToast(isEdit ? "Cartão atualizado!" : "Cartão adicionado!", "success");
+        };
+      }
+
+      /* Global Listeners */
+      document.getElementById("refreshBtn").onclick = syncDownload;
+      document.getElementById("sideDownloadBtn").onclick = syncDownload;
+      document.getElementById("headerDirtyPill").onclick = () => {
+        state.activeTab = "ajustes";
+        render();
+      };
+      document.getElementById("quickThemeBtn").onclick = () => {
+        state.config.themeMode = resolveDarkMode() ? "light" : "dark";
+        saveState();
+        applyTheme();
+        if (state.activeTab === "ajustes") renderAjustes();
+      };
+
+      document.getElementById("importJsonInput").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (!Array.isArray(parsed.cartoes)) throw new Error("Arquivo inválido.");
+            state.cartoes = parsed.cartoes;
+            state.cartoesConfig = Array.isArray(parsed.cartoesConfig) ? parsed.cartoesConfig : [];
+            if (parsed.resumoPlanilha) state.resumoPlanilha = parsed.resumoPlanilha;
+            if (parsed.config) {
+              state.config = {
+                ...state.config,
+                ...parsed.config,
+                ownerColors: { ...DEFAULT_OWNER_COLORS, ...(parsed.config.ownerColors || {}) }
+              };
+            }
+            state.isDirty = true;
+            saveState();
+            applyTheme();
+            render();
+            showToast("Backup restaurado com sucesso!", "success");
+          } catch (err) {
+            showToast(`Erro ao importar JSON: ${err.message}`, "error");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
+
+      function render() {
+        renderChrome();
+        if (state.activeTab === "resumo") renderResumo();
+        else if (state.activeTab === "cartoes") renderCartoes();
+        else renderAjustes();
+      }
+
+      /* Bootstrap */
+      applyTheme();
+      render();
+      if (state.sheetUrl && state.cartoes.length === 0) {
+        syncDownload();
+      }
+    })();
   </script>
 </body>
 </html>
